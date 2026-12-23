@@ -112,7 +112,7 @@ their logos.
 
 ## 🤖 AI attribution
 
-[AIA Primarily AI, New content, Human-initiated, Reviewed, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2, Gemini 4 Neon v1.0](https://aiattribution.github.io/)
+[AIA Primarily AI, New content, Human-initiated, Reviewed, Claude Opus 5.5/5.6, Claude Sonnet 5.5, Claude Fable 5.2, Gemini 4 Neon v1.0](https://aiattribution.github.io/)
 
 MainBus is written with AI: the code, the tests, the CI pipelines, the
 documentation and the issues. Human authors decide what is built, and
