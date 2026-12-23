@@ -1,0 +1,27 @@
+# The MainBus documentation, built with mdBook (the version pinned in
+# README.md and .github/workflows/checks.yml). Served at
+# https://docs.hardstaq.com/mainbus/.
+
+[book]
+title = "MainBus"
+description = "Documentation of MainBus, an integrated open-source platform on Kubernetes, provisioned and operated as code."
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+site-url = "/mainbus/"
+default-theme = "coal"
+preferred-dark-theme = "coal"
+additional-css = ["theme/hardstaq.css"]
+additional-js = ["theme/sticky-tables.js", "theme/search-shortcut.js", "theme/page.js"]
+no-section-label = true
+git-repository-url = "https://github.com/hardstaq/mainbus-docs"
+edit-url-template = "https://github.com/hardstaq/mainbus-docs/edit/master/{path}"
+
+[output.html.fold]
+enable = true
+level = 0

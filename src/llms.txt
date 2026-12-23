@@ -1,0 +1,83 @@
+# MainBus
+
+> MainBus is an integrated open-source platform on Kubernetes (RKE2 on openSUSE Leap Micro, Flux GitOps, Longhorn, CloudNativePG, authentik, Forgejo, Vaultwarden, Grafana, Prometheus, Loki, Alloy, Traefik, wg-portal, Mail Relay, MainBus UI and CI runners), provisioned and operated as code with Ansible and a Rust CLI. Every installation is dedicated to one customer, with its own cluster, environment repository and keys.
+
+These pages describe MainBus release `v0.2.0` (`https://github.com/hardstaq/mainbus/tree/v0.2.0`).
+
+## How to read these docs as an agent
+
+- Prefer raw Markdown sources to save tokens: `https://raw.githubusercontent.com/hardstaq/mainbus-docs/master/src/<page>.md`
+- Published HTML site: `https://docs.hardstaq.com/mainbus/`
+- Single-page combined HTML (all chapters): `https://docs.hardstaq.com/mainbus/print.html`
+
+## Key operational invariants
+
+Keep these rules in mind before suggesting or running commands on a MainBus installation:
+
+- **Code and data are split.** Each customer has its own private environment repository (`mainbus-env-<name>`) holding `environment.yml`, `clusters/<env>/`, `.sops.yaml` and gitignored `.secrets/`. Secrets never live in the code repository.
+- **No plaintext secrets on disk.** Typed secrets go through `mainbus secret-set` (or `secret-new` / `secret-edit`); generated secrets come from `mainbus secrets-init`. Cloud provider credentials (`hcloud.sops.yaml`, `aws.sops.yaml`) are encrypted only to the operator's hardware keys (YubiKey PIV), never to the environment's age key.
+- **One mutating run per environment.** Always use `mainbus <verb> -e <env>`, never bypass its host lock (`/tmp/mainbus-<env>.lock`) or in-cluster Lease (`flux-system/mainbus-run`).
+- **Flux field-manager takeover.** Flux server-side apply takes over fields owned by `kubectl*` field managers and reverts them on the next reconcile. Every patch that must survive Flux (such as `spec.suspend` or `cnpg.io/hibernation`) must use a dedicated `--field-manager=<name>`.
+- **Strict Flux substitution.** Undefined `${var}` references fail Kustomizations. Refresh `flux-system/mainbus-environment` via `mainbus up -e <env>` after changing `environment.yml`.
+- **No automated human authentik users.** The first personal administrator is created by hand; every username in `operator.usernames` must exist in authentik before the first customer admin is appointed.
+- **Stage `prod` guards.** Stage `prod` (also the default when `stage` is omitted) only accepts the exact tag of a `certified` release, enforces retention and replica floors, and ignores `--force` on destructive commands.
+
+## Quick lookup by task
+
+- Understand scope, layers, components, names or licences: `scope.md`, `architecture.md`, `components.md`, `naming.md`, `licences.md`
+- Set up a workstation or create an environment repository: `new-workstation.md`, `environments.md`
+- Compare providers or install on libvirt, Hetzner Cloud or AWS: `providers.md`, `local-environment.md`, `hcloud.md`, `aws.md`
+- Onboard a customer or verify an installation: `onboarding.md`, `verify-installation.md`
+- Configure SSO, groups, RBAC, `mainbus kubeconfig` or kubelogin: `identity.md`, `cluster-access.md`
+- Manage SOPS/age secrets, operator key custody or host firewall: `secrets.md`, `operator-records.md`, `operator-secrets.md`, `node-firewall.md`
+- Back up, restore, run release drills or maintain the nodes: `backups.md`, `drills.md`, `maintenance.md`
+- Triage a firing alert or look up what is monitored: `alerts.md`, `monitoring.md`
+- Deploy customer apps, namespaces, CI jobs, volumes or PostgreSQL databases: `customer-manual.md`
+
+## Overview
+
+- [Introduction](https://docs.hardstaq.com/mainbus/introduction.html): What MainBus is, where to start for each task, contributing and licence (`src/introduction.md`).
+- [Scope](https://docs.hardstaq.com/mainbus/scope.html): What MainBus is, who it is for, where it runs, delivery modes (Run, Build, Handover) and what it is not (`src/scope.md`).
+- [Architecture](https://docs.hardstaq.com/mainbus/architecture.html): Six-layer model, installation topology, VPN request path, GitOps wiring, repository layout and cross-cutting rules (`src/architecture.md`).
+- [Components](https://docs.hardstaq.com/mainbus/components.html): Every platform component, what it does, why it was chosen over the alternatives and its limits (`src/components.md`).
+- [Naming](https://docs.hardstaq.com/mainbus/naming.html): Component names, fixed hostnames, group prefixes, bucket and AWS names, network policies and reserved `int.<domain>` (`src/naming.md`).
+- [Replication](https://docs.hardstaq.com/mainbus/replication.html): High availability vs self-healing per workload, replica counts, PDBs, spreading and capacity (`src/replication.md`).
+- [Security model](https://docs.hardstaq.com/mainbus/security.html): Exposure, host hardening, customer network boundary, encryption at rest and in transit, platform CA, least privilege and limits (`src/security.md`).
+- [Licences](https://docs.hardstaq.com/mainbus/licences.html): AGPL-3.0 (code), CC BY 4.0 (docs), the licence of every component, what a handover requires, copyleft rules (`src/licences.md`).
+
+## Setup and providers
+
+- [A new workstation](https://docs.hardstaq.com/mainbus/new-workstation.html): Required Linux packages, `uv`, libvirt, Docker buildx, YubiKey setup and the first run (`src/new-workstation.md`).
+- [Environments](https://docs.hardstaq.com/mainbus/environments.html): Environment repositories, registry, `environment.yml` reference, Flux variables, two Git sources, stage `prod`, domain changes and command matrix (`src/environments.md`).
+- [Providers](https://docs.hardstaq.com/mainbus/providers.html): Side-by-side provider comparison and quick-start tabs for Local (libvirt), Hetzner Cloud and AWS (`src/providers.md`).
+- [Local (libvirt)](https://docs.hardstaq.com/mainbus/local-environment.html): Three-node QEMU/KVM installation on a workstation, VPN access, `stop`/`start`, graceful node shutdown, locking, preflight and the phases of `up` (`src/local-environment.md`).
+- [Hetzner Cloud](https://docs.hardstaq.com/mainbus/hcloud.html): Hetzner Cloud provider layer, Object Storage buckets, YubiKey token ceremony, `reserve`, `node-image`, `up`, `down`, `purge` and VPN Floating IP (`src/hcloud.md`).
+- [AWS](https://docs.hardstaq.com/mainbus/aws.html): AWS provider layer, IAM bootstrap stack, S3 buckets, key ceremony, `reserve`, `node-image`, `up`, `status`, `drift`, `failover`, `down` and the checks before the first run (`src/aws.md`).
+- [Onboarding a customer](https://docs.hardstaq.com/mainbus/onboarding.html): Step-by-step checklist to bring up a customer environment from repo creation to first admin (`src/onboarding.md`).
+- [Verifying an installation](https://docs.hardstaq.com/mainbus/verify-installation.html): Post-install verification of smoke checks, VPN, DNS, outbound mail, SSO, user peer path, backups and alerts (`src/verify-installation.md`).
+
+## Access and secrets
+
+- [Identity and access](https://docs.hardstaq.com/mainbus/identity.html): OIDC design, operator vs customer layers, group-to-role matrix, claim filtering, break-glass logins, outage behaviour and VPN leavers (`src/identity.md`).
+- [Cluster access](https://docs.hardstaq.com/mainbus/cluster-access.html): Kubernetes RBAC on authentik groups, API server OIDC config, `mainbus kubeconfig`, kubelogin, MainBus UI backups auth and break-glass kubeconfig (`src/cluster-access.md`).
+- [Secrets](https://docs.hardstaq.com/mainbus/secrets.html): SOPS and age workflow, `secret-set`/`secret-new`/`secret-edit`, generated secrets, key backup, rotation, customer handover and recovery (`src/secrets.md`).
+- [What the operator keeps](https://docs.hardstaq.com/mainbus/operator-records.html): What to back up: every gitignored file under `.secrets/`, whether it can be regenerated, what losing it costs, and replacing the root CA (`src/operator-records.md`).
+- [Keeping secrets off the cluster](https://docs.hardstaq.com/mainbus/operator-secrets.html): Two copies outside the laptop (password manager and offline age tarball), YubiKey PIV slots, routine and restore on a new laptop (`src/operator-secrets.md`).
+- [Node firewall](https://docs.hardstaq.com/mainbus/node-firewall.html): Host nftables table `inet mainbus`, open ports, apply with rollback, lockout recovery, nft compatibility and pod traffic encryption (`src/node-firewall.md`).
+
+## Day-2 operations
+
+- [Backups and restore](https://docs.hardstaq.com/mainbus/backups.html): rclone crypt gateway, Object Lock, Garage VM, `mainbus backup` and `mainbus restore`, the restore procedure and customer database backups (`src/backups.md`).
+- [Release drills](https://docs.hardstaq.com/mainbus/drills.html): Automated `mainbus drill` (PostgreSQL PITR and RKE2 etcd snapshot restore), risks, recovery and the release checklist (`src/drills.md`).
+- [Node maintenance](https://docs.hardstaq.com/mainbus/maintenance.html): Rolling `mainbus maintain` (OS updates and RKE2 upgrades), single-replica moves, `mainbus rebuild`, unattended updates and node recovery (`src/maintenance.md`).
+- [Monitoring and logs](https://docs.hardstaq.com/mainbus/monitoring.html): Alloy, Prometheus, Alertmanager, Loki and Grafana architecture, what is watched and log retention (`src/monitoring.md`).
+- [Alerts](https://docs.hardstaq.com/mainbus/alerts.html): Alert routing, webhook and Discord receivers, full catalog of MainBus alerts and per-alert runbooks (`src/alerts.md`).
+- [Releases and versions](https://docs.hardstaq.com/mainbus/releasing.html): SemVer release files, certification, the changelog, what a release contains and how to verify it (`src/releasing.md`).
+
+## Using MainBus
+
+- [Customer manual](https://docs.hardstaq.com/mainbus/customer-manual.html): For the customer's teams: support, namespaces, groups, `mainbus kubeconfig`, Git over HTTPS, CI runners, Vaultwarden, dashboards, VPN, networking, Flux, snapshots and PostgreSQL databases (`src/customer-manual.md`).
+
+## Reference
+
+- [Glossary](https://docs.hardstaq.com/mainbus/glossary.html): Concise definitions of MainBus-specific terms (`src/glossary.md`).

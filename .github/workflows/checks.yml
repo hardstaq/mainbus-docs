@@ -1,0 +1,73 @@
+# Build the site with the pinned mdBook and run scripts/check.py, with the
+# drift checks against the code at the release tag these pages describe.
+# GitHub-hosted runners only: this repository is public.
+name: checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      code_ref:
+        description: "Tag or branch of hardstaq/mainbus to check the pages against"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  MDBOOK_VERSION: v0.5.4
+  MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
+  # The release the pages describe (their links into the code use this tag).
+  CODE_REF: v0.2.0
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Install mdBook ${{ env.MDBOOK_VERSION }}
+        run: |
+          set -euo pipefail
+          tarball="mdbook-${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSLO "https://github.com/rust-lang/mdBook/releases/download/${MDBOOK_VERSION}/${tarball}"
+          echo "${MDBOOK_SHA256}  ${tarball}" | sha256sum -c
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$tarball" -C "$RUNNER_TEMP/bin" mdbook
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Build, no warning allowed
+        run: |
+          set -euo pipefail
+          mdbook --version
+          mdbook build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -q 'WARN' "$RUNNER_TEMP/build.log"; then
+            echo "::error::mdbook build printed warnings"
+            exit 1
+          fi
+
+      # The code repository at the release tag. When the tag is not reachable,
+      # the drift checks are skipped with a notice; a failed clone fails the job.
+      - name: Check out the code at the release tag, if it exists
+        id: code
+        run: |
+          set -euo pipefail
+          ref="${{ inputs.code_ref }}"
+          ref="${ref:-$CODE_REF}"
+          url="https://github.com/hardstaq/mainbus.git"
+          if git ls-remote --exit-code "$url" "refs/tags/$ref" "refs/heads/$ref" >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch "$ref" "$url" "$RUNNER_TEMP/code"
+            echo "dir=$RUNNER_TEMP/code" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::hardstaq/mainbus at $ref is not reachable: the drift checks are skipped"
+            echo "dir=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checks
+        env:
+          CODE_DIR: ${{ steps.code.outputs.dir }}
+        run: python3 scripts/check.py
