@@ -1,5 +1,6 @@
 # Build the site with the pinned mdBook and run scripts/check.py, with the
 # drift checks against the code at the release tag these pages describe.
+# A push to master then publishes the checked build to Cloudflare Pages.
 # GitHub-hosted runners only: this repository is public.
 name: checks
 
@@ -22,6 +23,7 @@ env:
   MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
   # The release the pages describe (their links into the code use this tag).
   CODE_REF: v0.2.0
+  WRANGLER_VERSION: 4.177.0
 
 jobs:
   checks:
@@ -71,3 +73,49 @@ jobs:
         env:
           CODE_DIR: ${{ steps.code.outputs.dir }}
         run: python3 scripts/check.py
+
+      # What Cloudflare Pages serves: the book under /mainbus/, where
+      # book.toml's site-url and every link to these pages expect it.
+      - name: Lay out the site
+        run: |
+          set -euo pipefail
+          mkdir site
+          cp -r book site/mainbus
+          cp book/404.html site/404.html
+          echo "/ /mainbus/ 302" > site/_redirects
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: site
+          path: site
+          if-no-files-found: error
+          retention-days: 7
+
+  # Runs once the repository variable CF_PAGES_PROJECT names the Pages project
+  # (README.md, "Publishing"). Never for a pull request.
+  deploy:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master' && vars.CF_PAGES_PROJECT != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    environment:
+      name: production
+      url: https://docs.hardstaq.com/mainbus/
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: site
+          path: site
+
+      - name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: ${{ vars.CF_PAGES_PROJECT }}
+        run: >-
+          npx --yes "wrangler@${WRANGLER_VERSION}" pages deploy site
+          --project-name="$PROJECT" --branch=master --commit-hash="$GITHUB_SHA"

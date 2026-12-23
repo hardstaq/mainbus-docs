@@ -7,7 +7,7 @@
     var content = document.getElementById("mdbook-content");
     var main = content && content.querySelector("main");
     var title = main && main.querySelector("h1");
-    if (!title || /\/print\.html$/.test(location.pathname)) {
+    if (!title || /\/print(\.html)?$/.test(location.pathname)) {
         return;
     }
 

@@ -79,6 +79,18 @@ exists, and
 that every documentation URL the code prints resolves to a page and an
 anchor here. Without `CODE_DIR` these are skipped.
 
+## Publishing
+
+A push to `master` publishes the site to Cloudflare Pages, after the checks
+pass (the job `deploy` of `.github/workflows/checks.yml`). It is skipped until
+the repository has:
+
+- the variable `CF_PAGES_PROJECT`, the name of the Pages project;
+- the secrets `CLOUDFLARE_API_TOKEN` (permission Cloudflare Pages: Edit) and
+  `CLOUDFLARE_ACCOUNT_ID`.
+
+The pages are served under `/mainbus/`, and the root redirects there.
+
 ## Contributing
 
 Issues and pull requests are welcome. A pull request needs the
