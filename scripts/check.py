@@ -495,8 +495,13 @@ def check_commands(code, files):
 
 
 def check_release(files):
-    """The pages describe one release: CODE_REF of the workflow."""
-    ref = re.search(r"^  CODE_REF: (\S+)$", (ROOT / ".github/workflows/checks.yml").read_text(), re.M)[1]
+    """The pages describe one release: CODE_REF of the workflow, or what
+    llms.txt says in a copy without it (the code's own tests make one)."""
+    workflow = ROOT / ".github/workflows/checks.yml"
+    if workflow.is_file():
+        ref = re.search(r"^  CODE_REF: (\S+)$", workflow.read_text(), re.M)[1]
+    else:
+        ref = re.search(r"describe MainBus release `(v[^`]+)`", (SRC / "llms.txt").read_text())[1]
     other = sorted({f"{n}: {m.group(1)}" for n, t in files if n.endswith((".md", ".txt"))
                     for m in re.finditer(r"github\.com/hardstaq/mainbus/(?:blob|tree)/([^/\s)#>\"'`]+)", t)
                     if m.group(1) != ref})
