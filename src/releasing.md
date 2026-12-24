@@ -44,9 +44,12 @@ deps` and `bin/mainbus cli-install`
    version in between.
 2. Try the version on a non-production installation with the
    [release checklist](drills.md#release-checklist).
-3. Move `code.ref` to the new tag in one reviewed commit of the environment
-   repository, and push it.
-4. Run `mainbus up -e <env>` ([Environments](environments.md)).
+3. Run `mainbus backup -e <env>`, keep its output and note the time it ended:
+   they are the way back ([Backups](backups.md#before-the-cycle)).
+4. Move `release` and `code.ref` to the new version in one reviewed commit of
+   the environment repository, and push it.
+5. Run `mainbus up -e <env>` from a checkout of the new version
+   ([Environments](environments.md)).
 
 RKE2 moves one minor version at a time, and the bundled Traefik and the
 workstation's `kubectl` move with it

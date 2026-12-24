@@ -532,9 +532,10 @@ then asks for the environment's name and a code. `mainbus -n restore -e
 
 Customer databases are not part of it: they come back from their archives
 afterwards ([After a rebuild: the order](#after-a-rebuild-the-order)). It
-does not take `--target-time`: for a restore to a point in time, do step 1
-by hand; once its Backup `platform-after-restore` is made, the command does
-the rest.
+does not take `--target-time`, and it restores the newest backup of each
+volume. For a restore to a point in time do every step by hand, with `T` set
+([Restore by hand](#restore-by-hand)): the command would put newer volumes
+beside the older database.
 
 | Option | What it does |
 |---|---|
@@ -643,7 +644,19 @@ gw() { kubectl -n mainbus-backup exec deploy/backup-gateway -- gateway "$@"; }
 # A manager of its own, which Flux leaves alone (kubectl's own it takes over and drops)
 suspend() { kubectl -n "$1" patch "$2" --type merge --field-manager=mainbus-restore -p '{"spec":{"suspend":true}}'; }
 resume()  { kubectl -n "$1" patch "$2" --type merge --field-manager=mainbus-restore -p '{"spec":{"suspend":false}}'; }
+T=                                # a point in time in UTC (2026-11-03T10:15:00Z); empty: the newest state
+# The newest completed backup of each claim, made before T
+claims() {
+  kubectl -n longhorn-system get backups.longhorn.io -o json \
+    | jq --arg t "${T:-9999}" '.items |= map(select((.status.backupCreatedAt // "") < $t))' \
+    | python3 scripts/backup-restore.py backups
+}
 ```
+
+With `T` set, the database and the volumes come back as they were at that
+time: steps 1 to 4 use it. The listing leaves out, without a message, a backup
+that Longhorn has not read from the store yet. Compare it with the table that
+`mainbus backup` printed, and wait until every backup of that table is there.
 
 The helpers patch under the field manager `mainbus-restore`. Flux takes over
 the fields of every manager whose name starts with `kubectl` and drops what
@@ -684,11 +697,15 @@ the same name, and CloudNativePG refuses an archive that is not empty:
 ```sh
 suspend flux-system kustomization/db
 kubectl -n mainbus-db delete cluster platform --wait
+kubectl -n mainbus-db wait pod,pvc -l cnpg.io/cluster=platform --for=delete --timeout=35m
 kubectl -n mainbus-db delete backups.postgresql.cnpg.io --all
 gw purge "gateway:db/platform-$NEW"
 kubectl -n mainbus-backup rollout restart deployment backup-gateway
 kubectl -n mainbus-backup rollout status deployment backup-gateway
 ```
+
+The wait is for the old instances: a former primary can stay Terminating for
+up to 30 minutes, and until it is gone it could still archive.
 
 The restart covers the gateway's two replicas. `gw` purges through the
 replica it runs in, and the other one can list what it saw for up to
@@ -705,8 +722,8 @@ ConfigMap that Flux substitutes from:
 ```sh
 kubectl -n flux-system get configmap mainbus-environment -o json \
   | python3 scripts/backup-restore.py db --from "$OLD" --cluster-id "$NEW" --flux-values - \
+      ${T:+--target-time "$T"} \
   | kubectl apply --server-side --field-manager=kustomize-controller -f -
-# To a point in time instead of the end of the archive: --target-time 2026-11-03T10:15:00Z
 kubectl -n mainbus-db wait cluster/platform --for=condition=Ready --timeout=30m
 resume flux-system kustomization/db
 ```
@@ -785,7 +802,7 @@ kubeconfig.
 suspend flux-system kustomization/forgejo
 suspend mainbus-forgejo helmrelease/forgejo
 kubectl -n mainbus-forgejo scale deployment forgejo --replicas=0
-kubectl -n longhorn-system get backups.longhorn.io -o json | python3 scripts/backup-restore.py backups
+claims
 #   CLAIM                         BACKUP        CREATED  SIZE         URL
 #   mainbus-forgejo/forgejo-data  backup-...    ...      10737418240  s3://longhorn@us-east-1/?backup=...&volume=...
 kubectl -n mainbus-forgejo delete pvc forgejo-data --wait
@@ -861,11 +878,12 @@ objects again. With new Secrets, an application whose database password is
 in its own Secret no longer matches the restored database.
 
 Restore every claim of every customer namespace, with nothing running there
-yet:
+yet. First check that each namespace has its quota (`kubectl get resourcequota
+-A --field-selector metadata.name=customer-quota`): without it MainBus's
+policy refuses the claim.
 
 ```sh
-kubectl -n longhorn-system get backups.longhorn.io -o json | python3 scripts/backup-restore.py backups \
-  | grep '^c-' | while read -r claim backup created size url; do
+claims | grep '^c-' | while read -r claim backup created size url; do
       python3 scripts/backup-restore.py volume --pvc "$claim" --url "$url" --size "$size" --replicas 2 \
         | kubectl apply --server-side --field-manager=mainbus-restore -f -
     done
