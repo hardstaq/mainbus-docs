@@ -60,10 +60,11 @@ by checksum. `mainbus up` checks the checksums before it uses them
 ([How up works](local-environment.md#how-up-works)). So you can check that what
 runs matches a release file.
 
-Release tags are annotated, not signed, and neither MainBus's own image nor the
-other release artefacts carry a signature. The release file therefore does not
-prove who published it: take releases only from
-[hardstaq/mainbus](https://github.com/hardstaq/mainbus/releases).
+Release tags are signed with an SSH key held on a hardware token, and GitHub
+shows them as **Verified**. MainBus's own image and the other release artefacts
+carry no signature of their own: take releases only from
+[hardstaq/mainbus](https://github.com/hardstaq/mainbus/releases), and check out
+the tag.
 
 ## The changelog
 

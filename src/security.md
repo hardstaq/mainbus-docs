@@ -15,7 +15,7 @@ describes each piece. Who may do what in each tool is in
 | PKI | A root CA outside the cluster, a one-year intermediate, both name-constrained to the installation's domain | No public certificates |
 | Access | One sign-in (authentik), RBAC on groups, the operator's groups filtered out of other people's tokens, impersonation off | Second factor optional; no API audit policy |
 | Backups | Encrypted before they leave the cluster; the store sees only ciphertext | The hop to the encrypting gateway is plain HTTP |
-| Supply chain | Every version pinned (images by digest, installers and tools by checksum) | Releases and images not signed; no vulnerability scanning |
+| Supply chain | Every version pinned (images by digest, installers and tools by checksum) | Release tags signed, images not; no vulnerability scanning |
 | Assurance | Offline tests of the rules (`mainbus test`), smoke checks on the installation (`mainbus smoke`) | No external penetration test, no certification |
 
 ## Exposure
@@ -246,9 +246,9 @@ MainBus sets no Kubernetes API audit policy
   by digest; installers, the Flux Operator manifest, the OS image and the
   workstation tools by checksum; vendored manifests by sha256; dashboards
   vendored ([Releases and versions](releasing.md)).
-- **Not signed:** release tags are annotated, not signed, and images are not
-  signed. [Verifying a release](releasing.md#verifying-a-release) says how to
-  check what you run.
+- **Signatures:** release tags are signed; MainBus's own image is not.
+  [Verifying a release](releasing.md#verifying-a-release) says how to check
+  what you run.
 - **Upstream registries.** Every image but MainBus's own comes from an
   upstream registry (Docker Hub, `ghcr.io`, `quay.io`, `registry.k8s.io`,
   `code.forgejo.org` and others), with no mirror or pull-through cache. A
