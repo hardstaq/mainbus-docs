@@ -84,8 +84,7 @@ which becomes the version's heading, `## [<tag>] - YYYY-MM-DD`, at the release:
 
 ## Dependency updates
 
-`.github/dependabot.yml` proposes version bumps once a month, one grouped pull
-request per ecosystem:
+Version bumps are reviewed once a month, one group per ecosystem:
 
 - the GitHub Actions (SHA pins);
 - the Python toolchain (`pyproject.toml`, `uv.lock`);
@@ -94,5 +93,4 @@ request per ecosystem:
 
 Flux, the Helm charts, the vendored manifests, `requirements.yml` (Ansible
 collections) and `releases/*.yaml` are updated by hand. Every update reaches an
-installation as part of a release. `mainbus test` checks that the file lists
-only these three ecosystems.
+installation as part of a release.
