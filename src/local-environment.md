@@ -193,6 +193,17 @@ repository (here `mainbus-env-local`) cloned next to it.
    mainbus up -e local
    ```
 
+   A first run takes about half an hour.
+
+8. Check it from inside with `mainbus smoke -e local`, which changes nothing.
+9. Open the web tools: trust the environment's CA
+   ([Trust the environment's CA](#trust-the-environments-ca)) and connect the
+   VPN ([Reaching the web tools](#reaching-the-web-tools-the-vpn)).
+10. Create the first administrator by hand
+    ([First administrator](environments.md#first-administrator-by-hand)):
+    MainBus creates no account for a person. Then go through
+    [Verifying an installation](verify-installation.md).
+
 Flux reads what is **pushed**: `clusters/local` on `master` of
 `mainbus-env-local`, and the code at `code.ref`, not either checkout. If a
 step is missing, `mainbus up` lists every problem with its fix within
