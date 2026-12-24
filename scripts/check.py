@@ -14,6 +14,8 @@ Always:
   - no em or en dash in any tracked text file;
   - no forbidden word (FORBIDDEN below, and the patterns of the file
     CHECK_EXTRA_PATTERNS names, when it is set);
+  - every link into the code is at the release the pages describe (CODE_REF
+    of .github/workflows/checks.yml);
   - Flux is capitalised in prose (flux only in code format);
   - the statements a page must keep (STATEMENTS below): facts readers act
     on, with their exact wording;
@@ -492,6 +494,15 @@ def check_commands(code, files):
           f"every `mainbus <command>` the pages show is a command of the CLI ({seen} shown) {sorted(wrong) or ''}")
 
 
+def check_release(files):
+    """The pages describe one release: CODE_REF of the workflow."""
+    ref = re.search(r"^  CODE_REF: (\S+)$", (ROOT / ".github/workflows/checks.yml").read_text(), re.M)[1]
+    other = sorted({f"{n}: {m.group(1)}" for n, t in files if n.endswith((".md", ".txt"))
+                    for m in re.finditer(r"github\.com/hardstaq/mainbus/(?:blob|tree)/([^/\s)#>\"'`]+)", t)
+                    if m.group(1) != ref})
+    check(not other, f"every link into the code is at {ref} (scripts/set_release.py moves them) {other or ''}")
+
+
 def check_code_links(code, files):
     paths = sorted({m.group(1).rstrip("/") for n, t in files if n.startswith("src/")
                     for m in CODE_URL.finditer(t)})
@@ -557,6 +568,7 @@ def main():
     pages = built_pages()
     check_links(pages)
     check_text(files)
+    check_release(files)
     check_statements()
     check_restore()
     check_drift(pages, files)

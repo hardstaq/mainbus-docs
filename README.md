@@ -17,6 +17,7 @@ the pages with a checkout of the code.
 | `theme/` | The hardstaq/MainBus mdBook stylesheet and favicons |
 | `AGENTS.md` | Short guide for AI agents reading or contributing to this repository |
 | `book.toml` | The mdBook configuration (site URL `/mainbus/`) |
+| `scripts/set_release.py` | Moves the pages to another release: `python3 scripts/set_release.py vX.Y.Z` |
 | `scripts/check.py` | The checks: links and anchors, dashes, forbidden patterns, and drift against the code |
 | `.github/workflows/checks.yml` | CI: build and checks on every push and pull request |
 | `book/` | The built site (gitignored) |
