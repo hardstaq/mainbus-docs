@@ -816,6 +816,8 @@ kubectl -n longhorn-system wait volumes.longhorn.io/mainbus-forgejo-forgejo-data
 resume mainbus-forgejo helmrelease/forgejo
 resume flux-system kustomization/forgejo
 kubectl -n mainbus-forgejo scale deployment forgejo --replicas=1
+kubectl -n mainbus-forgejo rollout status deployment forgejo
+kubectl -n mainbus-ci rollout restart deployment runner-spawner   # a new Forgejo token
 ```
 
 `--replicas` is the environment's `storage.replicas`. The new claim keeps
@@ -836,6 +838,8 @@ Do not shorten these commands:
   once. Longhorn sets `restoreInitiated` and `restoreRequired` true together
   and never clears `restoreInitiated`, so the first wait cannot miss a fast
   restore.
+- **The CI spawner.** Its token was made in the database that step 1 replaced.
+  It fails with 401 until a new pod makes another.
 - **The scale back.** The HelmRelease has no drift detection. Resumed with
   nothing changed in Git, Helm does not upgrade and the Deployment stays at
   zero. `replicaCount` is 1 in the chart's values, so the scale only puts
