@@ -55,6 +55,33 @@ RKE2 moves one minor version at a time, and the bundled Traefik and the
 workstation's `kubectl` move with it
 ([Upgrade RKE2](maintenance.md#how-an-rke2-upgrade-flows)).
 
+## Go back to the previous release
+
+MainBus has no downgrade in place. The upgrade migrates the databases and the
+storage, and the older versions cannot read the result. The way back is a new
+installation of the previous release, restored to the moment before the
+upgrade. Users, repositories, packages and customer volumes written after that
+moment are lost, so decide early.
+
+You need the output of the `mainbus backup` you ran before the upgrade. It
+names the platform database's server (`platform-<id>`) and lists the volume
+backups.
+
+> **Warning:** Never run the previous release's `mainbus up` on the upgraded
+> cluster.
+
+1. Set `T` to the time that backup ended, in UTC.
+2. Run `mainbus down -e <env>` from the checkout of the new version. The
+   backup store stays.
+3. Move `release` and `code.ref` back to the previous version in one commit of
+   the environment repository, and push it.
+4. Run `mainbus up -e <env>` from a checkout of the previous version.
+5. Follow [Restore by hand](backups.md#restore-by-hand) with `T` set.
+   `mainbus restore` is not for this: it takes the newest state, which the new
+   version has already migrated. The steps end with the operator's VPN peer.
+6. Run `mainbus smoke -e <env>`, then check a sign-in, a repository and a
+   customer application.
+
 ## Verifying a release
 
 Every upstream version is pinned in the release file: images by digest; the
