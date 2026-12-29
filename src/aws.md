@@ -308,9 +308,12 @@ key exists in a file.
    git -C "$DATA" add .sops.yaml && git -C "$DATA" commit   # public keys only
    ```
 
-   The command reads the public `Recipient:` (or `public key:`) lines of
-   `~/.config/mainbus/operator-identities.txt`, or of the file given with
-   `--operator-identities FILE`. It writes them over the placeholder
+   The command reads the public `Recipient:` (or `public key:`) lines of the
+   operator's identities file: `~/.config/mainbus/identities/<repository>.txt`
+   if it exists, where `<repository>` is the directory name of the environment
+   repository's checkout, else `~/.config/mainbus/operator-identities.txt`.
+   `bin/mainbus locate $ENV --field identities` prints the one in use, and
+   `--operator-identities FILE` names another. It writes them over the placeholder
    `PLACEHOLDER_OPERATOR_RECIPIENT_<env>` in the rule
    `^environments/<env>/secrets/aws\.sops\.yaml$`. It refuses a recipient that
    belongs to an environment, and replaces recipients only with `--force`.

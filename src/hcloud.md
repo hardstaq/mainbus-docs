@@ -13,7 +13,8 @@ paths; replace it with the name of yours.
 You need:
 
 - a workstation prepared as in [A new workstation](new-workstation.md);
-- two YubiKeys;
+- two YubiKeys (on an environment of stage `lab` a plain age key can take
+  their place: [A lab without a hardware key](#a-lab-without-a-hardware-key));
 - two Hetzner Cloud projects, one for the cluster and one for the backups;
 - an environment repository made from `examples/environments/hcloud-sample`
   and `examples/clusters/hcloud-sample`
@@ -315,6 +316,10 @@ age-plugin-yubikey --generate --name mainbus-operator --pin-policy once --touch-
   >> ~/.config/mainbus/operator-identities.txt
 ```
 
+For identities that serve one environment repository only, write to
+`~/.config/mainbus/identities/<repository>.txt` instead, here and below
+([step 4](#4-write-the-recipients) says which file MainBus reads).
+
 The prompts, in order:
 
 1. **"Enter PIN for YubiKey with serial N (default is 123456)"**: type the
@@ -360,8 +365,11 @@ git -C "$DATA" add .sops.yaml && git -C "$DATA" commit   # public keys only
 ```
 
 The command reads the public `Recipient:` (or `public key:`) comment lines of
-`~/.config/mainbus/operator-identities.txt`; set `OPERATOR_IDENTITIES` for
-another file. It writes them over the placeholder
+the operator's identities file: `~/.config/mainbus/identities/<repository>.txt`
+if it exists, where `<repository>` is the directory name of the environment
+repository's checkout, else `~/.config/mainbus/operator-identities.txt`.
+`bin/mainbus locate $ENV --field identities` prints the one in use, and
+`--operator-identities FILE` names another. It writes them over the placeholder
 `PLACEHOLDER_OPERATOR_RECIPIENT_<env>` in the rule
 `^environments/<env>/secrets/hcloud\.sops\.yaml$`.
 
@@ -496,8 +504,53 @@ this once per YubiKey, with `--slot` when it holds other age identities too:
 age-plugin-yubikey --identity >> ~/.config/mainbus/operator-identities.txt
 ```
 
+If the lost file was the repository's own,
+`~/.config/mainbus/identities/<repository>.txt`, write to that path instead:
+while it is missing, MainBus reads the shared file.
+
 Back the file up with the operator's other records
 ([Keeping secrets off the cluster](operator-secrets.md)).
+
+## A lab without a hardware key
+
+On an environment of stage `lab` with nothing of value in its Hetzner projects,
+a plain age key can take the place of the YubiKeys.
+
+> **Warning:** The key is then a file. Any program that runs as your user can
+> read it and decrypt the tokens, with no PIN and no touch, and so can anyone
+> with a copy of the file. Customer environments and every environment of stage
+> `prod` use hardware keys. MainBus does not enforce this.
+
+With the pinned tools installed (`mainbus tools -e <env>`), from the code
+checkout:
+
+```sh
+ENV=hcloud1
+DATA=$(bin/mainbus locate $ENV --field data_root)   # its environment repository
+mkdir -p -m 0700 ~/.config/mainbus/identities
+"$(scripts/tools-bin.sh $ENV)/age-keygen" -pq=false \
+  -o ~/.config/mainbus/identities/$(basename "$DATA").txt
+mainbus hcloud-operator-recipients -e $ENV
+git -C "$DATA" add .sops.yaml && git -C "$DATA" commit   # the public key only
+```
+
+- MainBus uses that file for every environment of this repository, in place of
+  `operator-identities.txt`, and for no other repository.
+- `-pq=false` makes a classic X25519 key, the kind MainBus uses for its own
+  age keys.
+- Make a new key for it. MainBus refuses the environment's own `age.key`,
+  because the cluster holds it.
+
+Then [store each token](#5-store-each-token). Keep a copy of the file off the
+workstation. If it is lost, replace the tokens as in
+[Losing every YubiKey](#losing-every-yubikey).
+
+To move to hardware keys, add them as in [Adding a YubiKey](#adding-a-yubikey),
+with the plain key in place of a listed one. Then delete the plain key's lines
+from the file and go on as for a lost YubiKey
+([Removing a YubiKey](#removing-a-yubikey-lost-broken-or-retired)): older copies
+of the token file in Git stay readable with the plain key until you revoke the
+tokens.
 
 ## How a run gets the token
 

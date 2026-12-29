@@ -149,17 +149,19 @@ key identities per installation.
   ([Removing a YubiKey](hcloud.md#removing-a-yubikey-lost-broken-or-retired),
   [Adding a YubiKey](hcloud.md#adding-a-yubikey)). For a lost key, also
   revoke the tokens or access keys in the provider's console, store new ones
-  and run `mainbus up`. `mainbus test` accepts a rule with one key, so you can
+  and run `mainbus up`. `mainbus check` accepts a rule with one key, so you can
   commit the removal at once; add the second key as soon as you have it.
 - **The recipients are public.** They are the `age1yubikey1...` or
-  `age1tag1...` lines in `.sops.yaml`, committed. `mainbus test` fails when
-  that rule names anything but hardware key recipients, and `mainbus
-  hcloud-operator-recipients` and `mainbus aws-operator-recipients` refuse an
-  environment's key.
+  `age1tag1...` lines in `.sops.yaml`, committed. `mainbus check` fails when
+  that rule names an environment's key, and `mainbus
+  hcloud-operator-recipients` and `mainbus aws-operator-recipients` refuse to
+  write one. No command checks that a recipient is a hardware key: review that
+  when `.sops.yaml` changes.
 - **The identities file is a pointer, not a secret.**
-  `~/.config/mainbus/operator-identities.txt` (`OPERATOR_IDENTITIES`) holds,
-  per hardware key, comment lines (serial, slot, name, policies, the
-  recipient) and one `AGE-PLUGIN-YUBIKEY-1...` stub naming which key and slot
+  `~/.config/mainbus/identities/<repository>.txt`, or
+  `~/.config/mainbus/operator-identities.txt` for a repository without a file of
+  its own, holds, per hardware key, comment lines (serial, slot, name, policies,
+  the recipient) and one `AGE-PLUGIN-YUBIKEY-1...` stub naming which key and slot
   to ask. It decrypts nothing without the key, its PIV PIN and a touch. Keep
   a note of it in copy A for convenience. If it is lost, make it again with
   `age-plugin-yubikey --identity`, once per key (`--slot` when a key holds
