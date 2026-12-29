@@ -33,6 +33,7 @@ cluster, its own repository and its own keys. These pages describe release
 
 Send questions about these pages and corrections to [hardstaq/mainbus-docs](https://github.com/hardstaq/mainbus-docs).
 Report issues with the platform in [hardstaq/mainbus](https://github.com/hardstaq/mainbus).
+Report a security vulnerability in private, never in a public issue: see [SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.0/SECURITY.md).
 
 ## Licence
 

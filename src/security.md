@@ -281,6 +281,8 @@ These are settings, not a network rule: egress is open except for SMTP.
   ValidatingAdmissionPolicies, without an external policy engine. There is
   no vulnerability scanning and no runtime threat detection. Run your own
   where you need them.
-- **Processes.** MainBus defines no incident response, breach notification
-  or critical CVE process. Agree on them between operator and customer in
-  the service contract.
+- **Processes.** MainBus defines no incident response or breach notification
+  process for an installation. Agree on them between operator and customer in
+  the service contract. How to report a vulnerability in MainBus, and which
+  versions receive fixes, is in
+  [SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.0/SECURITY.md).

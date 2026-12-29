@@ -25,6 +25,10 @@ digests of what the platform installs, and a `status`:
 Stage `prod` runs only the exact tag of a certified release
 ([Stage prod](environments.md#stage-prod)).
 
+Security fixes are released for the latest minor release line only, in a new
+patch release
+([SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.0/SECURITY.md)).
+
 ## What a release contains
 
 Each version is a GitHub Release of
@@ -44,12 +48,21 @@ deps` and `bin/mainbus cli-install`
    version in between.
 2. Try the version on a non-production installation with the
    [release checklist](drills.md#release-checklist).
-3. Run `mainbus backup -e <env>`, keep its output and note the time it ended:
+3. Check out the new version on the workstation, then run `bin/mainbus deps`,
+   with the `--extras` you use, and `bin/mainbus cli-install`. The `mainbus`
+   command in `~/.local/bin` is not rebuilt when the checkout moves.
+4. Run `mainbus backup -e <env>`, keep its output and note the time it ended:
    they are the way back ([Backups](backups.md#before-the-cycle)).
-4. Move `release` and `code.ref` to the new version in one reviewed commit of
+5. Move `release` and `code.ref` to the new version in one reviewed commit of
    the environment repository, and push it.
-5. Run `mainbus up -e <env>` from a checkout of the new version
-   ([Environments](environments.md)).
+6. Run `mainbus up -e <env>` from the checkout of the new version
+   ([Environments](environments.md)), then `mainbus smoke -e <env>`.
+7. If the release has a new Longhorn, wait until every volume is on the new
+   engine
+   ([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/longhorn/README.md),
+   "The upgrade, step by step").
+8. If the release has a new RKE2, run `mainbus maintain -e <env>`: `mainbus up`
+   does not upgrade an installed RKE2.
 
 RKE2 moves one minor version at a time, and the bundled Traefik and the
 workstation's `kubectl` move with it
@@ -83,6 +96,11 @@ backups.
    customer application.
 
 ## Verifying a release
+
+`mainbus --version` says which release the checkout is. At a release tag it
+prints that tag. Elsewhere it says that the checkout is not a release and names
+the commit. It also says when tracked files were changed. Give its output when
+you report a problem.
 
 Every upstream version is pinned in the release file: images by digest; the
 installers, the OS image, the Flux Operator manifest and the workstation tools

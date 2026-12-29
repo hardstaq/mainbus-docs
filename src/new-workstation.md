@@ -21,6 +21,7 @@ package names below are examples for Debian or Ubuntu, Fedora and Arch Linux.
 | [Docker](#docker) | `mainbus up` |
 | [Hardware keys](#hardware-keys) | Hetzner Cloud and AWS environments |
 | [A VPN client](#a-vpn-client) | the web tools, after `mainbus up` |
+| [The cnpg plugin for kubectl](#the-cnpg-plugin-for-kubectl) | the database runbooks |
 
 The GitHub CLI (`gh`) is optional: a shortcut for adding deploy keys.
 
@@ -109,6 +110,14 @@ After `mainbus up`, for the operator's VPN: NetworkManager
 (`mainbus vpn-import`, `mainbus vpn-up`), or `wireguard-tools` with `sudo` and
 systemd-resolved's `resolvectl`
 ([Reaching the web tools](local-environment.md#reaching-the-web-tools-the-vpn)).
+
+### The cnpg plugin for kubectl
+
+The database runbooks use `kubectl cnpg`, a plugin that `mainbus tools` does not
+install. Install the version of the release's CloudNativePG operator
+(`db.cloudnative_pg.version` in the release file), as the
+[CloudNativePG documentation](https://cloudnative-pg.io/docs/) describes under
+"Kubectl Plugin", and update it with every release that moves the operator.
 
 ## The first run, in order
 

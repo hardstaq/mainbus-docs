@@ -1254,7 +1254,7 @@ These work on every provider.
 | `mainbus test-customer-network` | Yes | Yes | Yes | Stage `lab` or `pre` only |
 | `mainbus test-public-ingress` | No | Yes | Yes | Stage `lab` or `pre` only. Create the DNS record it prints yourself |
 
-These take no environment: `lint`, `test`, `image`, `image-oci`, `image-check`, `test-customer-policy`, `release-tag` and `trust-ca-list`.
+These take no environment: `lint`, `test`, `image`, `image-oci`, `image-check`, `test-customer-policy`, `pins`, `release-tag` and `trust-ca-list`.
 
 ### What each command destroys
 

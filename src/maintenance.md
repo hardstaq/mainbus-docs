@@ -37,9 +37,9 @@ kubectl -n mainbus-vpn create job --from=cronjob/vpn-leavers vpn-leavers-now
 mainbus smoke -e <env>
 ```
 
-The first command repeats the hourly CronJob `vpn-leavers`. It fails if it
-ran while authentik was down, and `mainbus smoke` then fails on it until the
-next run.
+The first command repeats the hourly CronJob `vpn-leavers`. The job retries for
+about five minutes. A run that found authentik down for longer has failed, and
+`mainbus smoke` then fails on it until the next run.
 
 ## What it does, per node
 
@@ -134,7 +134,18 @@ an installed one is upgraded by `mainbus maintain`.
    `+` as `%2B`) and `installer_sha256`. Move one minor version at a time.
 2. In the same file, move what goes with RKE2: the bundled Traefik entries
    under `networking.traefik`, and the workstation's `kubectl` (same minor).
-3. Point the environment at that release (`mainbus_release`).
+   Then run `mainbus pins`, which writes the new versions wherever they are
+   repeated.
+3. Set `release` and `code.ref` in the environment's `environment.yml` to that
+   release, commit and push it, and run `mainbus up -e <environment>`.
+
+   > **Warning:** If the release also has a new Longhorn, run no
+   > `mainbus maintain` or `mainbus rebuild` and migrate no VM until every
+   > volume is on the new engine
+   > ([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/longhorn/README.md),
+   > "The upgrade, step by step"). A drain migrates the VMs, and a migration
+   > during the engine upgrade can leave a VM's disk stuck between two engines.
+
 4. Run `mainbus maintain -e <environment>`.
 
 ## What users see during maintain
@@ -145,7 +156,8 @@ restarts on another node:
 
 | Tool | Interruption |
 |---|---|
-| authentik, Headlamp, the MainBus UI, Grafana | None, or an occasional failed request |
+| authentik, the MainBus UI, Grafana | None, or an occasional failed request |
+| Headlamp | None, but people may have to sign in again within the hour |
 | Forgejo (git) | About 30 to 60 seconds |
 | Vaultwarden (pass) | About 20 to 60 seconds |
 | wg-portal (vpn) | About 10 to 60 seconds |
