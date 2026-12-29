@@ -77,36 +77,37 @@ the node image.
 |---|---|---|---|---|
 | openSUSE Leap Micro, with the Linux kernel | 6.2 Build12.9 | Collective work GPL-2.0; kernel GPL-2.0-only WITH Linux-syscall-note; packages GPL, LGPL, MIT, BSD and others | Node image, unmodified, written to the node disk | GPL source offer when the image or the Hetzner project passes to the customer; openSUSE trademark rules; no proprietary kernel modules |
 | Host packages of the node image: open-iscsi, nfs-utils, nftables, keepalived, jq, curl, OpenSSH, transactional-update, zypper, combustion | with the node image | open-iscsi GPL-2.0-or-later (its files also name GPL-2.0, GPL-3.0 and, for its library, LGPL-3.0); nfs-utils GPL-2.0-or-later; nftables GPL-2.0-only; keepalived GPL-2.0-or-later; transactional-update and zypper GPL-2.0-or-later; combustion GPL-2.0; jq MIT; curl curl licence; OpenSSH BSD, ISC, MIT-style | Unmodified distribution packages, called as separate programs by Ansible and Longhorn | Same source offer as the node OS |
-| RKE2 and what it bundles: Kubernetes, containerd, runc, etcd, helm-controller, klipper-helm, metrics-server, snapshot controller, CoreDNS, Multus with whereabouts and the CNI plugins | v1.36.7+rke2r1 (Kubernetes v1.36.7, CoreDNS v1.14.7, Multus v4.3.2) | Apache-2.0 | Unmodified; configured by values (`HelmChartConfig`) | Licence text and NOTICE with copies |
-| Traefik (RKE2's ingress) | v3.7.20 | MIT | Unmodified, configured by `HelmChartConfig` | MIT notice. No Traefik Hub feature is used |
+| RKE2 and what it bundles: Kubernetes, containerd, runc, etcd, helm-controller, klipper-helm, metrics-server, snapshot controller, CoreDNS, Multus with whereabouts and the CNI plugins | v1.36.8+rke2r1 (Kubernetes v1.36.8, CoreDNS v1.14.7, Multus v4.3.2) | Apache-2.0 | Unmodified; configured by values (`HelmChartConfig`) | Licence text and NOTICE with copies |
+| Traefik (RKE2's ingress) | v3.8.1 | MIT | Unmodified, configured by `HelmChartConfig` | MIT notice. No Traefik Hub feature is used |
 | Canal: Calico and flannel | Calico v3.33.1, flannel v0.28.11 | Apache-2.0; Calico's BPF programs Apache-2.0 OR GPL-2.0-or-later | CNI and network policy, unmodified | Apache-2.0 notices; take the Apache-2.0 option for the BPF programs. No Calico Enterprise feature is used |
-| kube-vip | v1.3.2 | Apache-2.0 | Control-plane VIP and LoadBalancer services | Apache-2.0 notices |
+| kube-vip | v1.3.3 | Apache-2.0 | Control-plane VIP and LoadBalancer services | Apache-2.0 notices |
 
 ### Platform components
 
 | Component | Version | Licence (SPDX) | How MainBus uses it | Conditions |
 |---|---|---|---|---|
-| Flux controllers (source, kustomize, helm, notification) | v2.10.1 | Apache-2.0 | Unmodified images from ghcr.io | Apache-2.0 notices |
-| Flux Operator | v0.64.0 | AGPL-3.0 | Installed from the upstream release `install.yaml` (checked by digest), not vendored | Copyleft: see [below](#the-copyleft-components) |
-| cert-manager | v1.21.3 | Apache-2.0 | Unmodified | Apache-2.0 notices |
-| Longhorn, with the CSI sidecars it bundles | v1.12.2 | Apache-2.0; NFS-Ganesha LGPL-3.0 and tgt GPL-2.0 inside its images | Unmodified images from upstream; replicated block storage | Apache-2.0 notices; GPL and LGPL source offer for tgt and NFS-Ganesha when images are conveyed or mirrored |
-| CloudNativePG operator | v1.30.2 | Apache-2.0 | Unmodified | Apache-2.0 notices |
+| Flux controllers (source, kustomize, helm, notification) | v2.10.2 | Apache-2.0 | Unmodified images from ghcr.io | Apache-2.0 notices |
+| Flux Operator | v0.65.0 | AGPL-3.0 | Installed from the upstream release `install.yaml` (checked by digest), not vendored | Copyleft: see [below](#the-copyleft-components) |
+| cert-manager | v1.21.4 | Apache-2.0 | Unmodified | Apache-2.0 notices |
+| Longhorn, with the CSI sidecars it bundles | v1.13.1 | Apache-2.0; NFS-Ganesha LGPL-3.0 and tgt GPL-2.0 inside its images | Unmodified images from upstream; replicated block storage | Apache-2.0 notices; GPL and LGPL source offer for tgt and NFS-Ganesha when images are conveyed or mirrored |
+| CloudNativePG operator | v1.30.3 | Apache-2.0 | Unmodified | Apache-2.0 notices |
 | PostgreSQL 18.7 image | 18.7-standard-trixie (by digest) | PostgreSQL licence; Debian packages mixed | Platform database, unmodified | Notice with copies |
-| PgBouncer | 1.26.1 (by digest) | ISC | Connection pool for authentik | ISC notice |
+| PgBouncer | 1.26.2 (by digest) | ISC | Connection pool for authentik | ISC notice |
 | Barman Cloud plugin, with Barman in its sidecar | plugin v0.16.0, Barman 3.20.1 | Plugin Apache-2.0; Barman GPL-3.0 | WAL archiving and base backups to the backup store; Barman runs as a command in the sidecar | Copyleft: see [below](#the-copyleft-components) |
-| rclone | 1.76.0 (by digest) | MIT | Client-side encryption of backups (`rclone serve s3` over a crypt remote) | MIT notice |
-| curl container image | 8.23.0 (by digest) | curl licence (MIT-style) | Daily Object Lock check of the backup bucket | Notice |
+| rclone | 1.76.1 (by digest) | MIT | Client-side encryption of backups (`rclone serve s3` over a crypt remote) | MIT notice |
+| curl container image | 8.24.0 (by digest) | curl licence (MIT-style) | Daily Object Lock check of the backup bucket | Notice |
 
 ### Monitoring
 
 | Component | Version | Licence (SPDX) | How MainBus uses it | Conditions |
 |---|---|---|---|---|
-| kube-prometheus-stack chart | 94.4.2 | Apache-2.0 | Unmodified chart with values | Apache-2.0 notices |
-| Prometheus Operator, Prometheus, Alertmanager, kube-state-metrics | v0.95.2, v3.16.0, v0.35.1, v2.20.0 | Apache-2.0 | Unmodified images | Apache-2.0 notices |
-| k8s-sidecar (kiwigrid) | 2.14.3 | MIT | Loads dashboards and rules into Grafana | MIT notice |
-| Grafana (OSS image) | 13.3.2 | AGPL-3.0-only (some packages Apache-2.0); chart Apache-2.0 | Unmodified image; MainBus's dashboards are data it loads | Copyleft and trademark: see [below](#the-copyleft-components). No Grafana Enterprise image |
+| kube-prometheus-stack chart | 96.9.5 | Apache-2.0 | Unmodified chart with values | Apache-2.0 notices |
+| Prometheus Operator, Prometheus, Alertmanager, kube-state-metrics | v0.96.0, v3.17.0, v0.35.1, v2.21.0 | Apache-2.0 | Unmodified images | Apache-2.0 notices |
+| k8s-sidecar (kiwigrid) | 2.18.1 | MIT | Loads dashboards and rules into Grafana | MIT notice |
+| Grafana (OSS image) | 13.3.4 | AGPL-3.0-only (some packages Apache-2.0); chart Apache-2.0 | Unmodified image; MainBus's dashboards are data it loads | Copyleft and trademark: see [below](#the-copyleft-components). No Grafana Enterprise image |
 | Loki | 3.7.11 | AGPL-3.0-only (some folders Apache-2.0); chart Apache-2.0 | Unmodified image, single binary, object store on S3 | Copyleft: see [below](#the-copyleft-components). Keep the chart's enterprise settings off |
-| Grafana Alloy | v1.22.0 | Apache-2.0 (the binary links the AGPL Loki module) | Log and metric collector, unmodified | Apache-2.0 notices; same source pointer as Loki |
+| Grafana Alloy | v1.22.1 | Apache-2.0 (the binary links the AGPL Loki module) | Log and metric collector, unmodified | Apache-2.0 notices; same source pointer as Loki |
+| nginx (nginx-unprivileged image) | 1.31.11 (by digest) | nginx BSD-2-Clause; image build files Apache-2.0 | Filter between Grafana and its data sources, unmodified image | Notices; GPL source offer (Alpine aports) when the image is conveyed |
 | Vendored dashboards `nodes.json`, `db.json`, `etcd.json` | grafana.com 1860 rev 46, 20417 rev 4, etcd mixin | Apache-2.0 | Adapted for MainBus; the other dashboards are generated by MainBus's own scripts | Apache-2.0 text, attribution and a note that they were changed |
 | Vendored dashboard `authentik.json` | authentik 2026.8.4 | CC-BY-SA-4.0 | Adapted for MainBus | ShareAlike: this one file stays CC BY-SA 4.0 ([below](#the-copyleft-components)) |
 
@@ -114,15 +115,15 @@ the node image.
 
 | Component | Version | Licence (SPDX) | How MainBus uses it | Conditions |
 |---|---|---|---|---|
-| authentik server and worker image | 2026.11.0 (by digest) | MIT for the core; `authentik/enterprise/` under the proprietary authentik Enterprise licence; `website/` CC BY-SA 4.0; since 2026.11 the bundled DB-IP Lite City and ASN databases under `/geoip`, CC BY 4.0 ("IP geolocation by DB-IP", attribution owed where their data is shown) | Unmodified image, configured by blueprints and an API job | No licence key and no Enterprise feature; never mirror or rebuild the image (it would copy the Enterprise directory). This is MainBus's reading of the licence, not a statement by its vendor |
-| authentik Helm chart | 2026.11.0 | GPL-3.0 | Fetched by Flux from upstream, not copied into the repository | Copyleft: see [below](#the-copyleft-components) |
+| authentik server and worker image | 2026.11.1 (by digest) | MIT for the core; `authentik/enterprise/` under the proprietary authentik Enterprise licence; `website/` CC BY-SA 4.0; since 2026.11 the bundled DB-IP Lite City and ASN databases under `/geoip`, CC BY 4.0 ("IP geolocation by DB-IP", attribution owed where their data is shown) | Unmodified image, configured by blueprints and an API job | No licence key and no Enterprise feature; never mirror or rebuild the image (it would copy the Enterprise directory). This is MainBus's reading of the licence, not a statement by its vendor |
+| authentik Helm chart | 2026.11.1 | GPL-3.0 | Fetched by Flux from upstream, not copied into the repository | Copyleft: see [below](#the-copyleft-components) |
 
 ### Storage and database, passwords and Git
 
 | Component | Version | Licence (SPDX) | How MainBus uses it | Conditions |
 |---|---|---|---|---|
-| Forgejo (rootless image) and forgejo-helm | v15.0.12, chart 17.3.3 | GPL-3.0-or-later (a minority of files MIT); chart MIT | Unmodified image; Git hosting, Actions, registry | Copyleft: see [below](#the-copyleft-components) |
-| Vaultwarden, with its bundled web vault | 1.37.5 (by digest) | AGPL-3.0 (server); web vault GPL-3.0 | Unmodified image | Copyleft and trademark: see [below](#the-copyleft-components) |
+| Forgejo (rootless image) and forgejo-helm | v15.0.15, chart 17.3.5 | GPL-3.0-or-later (a minority of files MIT); chart MIT | Unmodified image; Git hosting, Actions, registry | Copyleft: see [below](#the-copyleft-components) |
+| Vaultwarden, with its bundled web vault | 1.38.0 (by digest) | AGPL-3.0 (server); web vault GPL-3.0 | Unmodified image | Copyleft and trademark: see [below](#the-copyleft-components) |
 
 Longhorn, CloudNativePG, PostgreSQL, PgBouncer, Barman and rclone are in the
 platform table above.
@@ -131,11 +132,11 @@ platform table above.
 
 | Component | Version | Licence (SPDX) | How MainBus uses it | Conditions |
 |---|---|---|---|---|
-| wg-portal, with wireguard-tools, iptables, nftables, bash and busybox in its Alpine image | v2.3.1 (by digest) | MIT; the tools GPL-2.0 and GPL-3.0 | VPN portal, unmodified | MIT notice; GPL source offer (Alpine aports) when the image is conveyed. WireGuard is a registered mark: not in a product name, no logo, acknowledgment where the word is used |
-| Headlamp | v0.46.0 | Apache-2.0 | Cluster UI, unmodified | Apache-2.0 notices |
+| wg-portal, with wireguard-tools, iptables, nftables, bash and busybox in its Alpine image | v2.4.0 (by digest) | MIT; the tools GPL-2.0 and GPL-3.0 | VPN portal, unmodified | MIT notice; GPL source offer (Alpine aports) when the image is conveyed. WireGuard is a registered mark: not in a product name, no logo, acknowledgment where the word is used |
+| Headlamp | v0.47.0 | Apache-2.0 | Cluster UI, unmodified | Apache-2.0 notices |
 | Headlamp Flux plugin | v0.7.0 | Apache-2.0 (its LICENSE file; its README says MIT) | Plugin image, unmodified | Apache-2.0 notices |
 | Headlamp KubeVirt plugin (community, stianfro) | 0.1.0, image built from commit 37ea741 | Apache-2.0 at the release tag | Plugin image, in every installation | Apache-2.0 notices. The pinned image predates the project's LICENSE file by one commit; its `main.js` is identical to the release archive's |
-| KubeVirt and CDI | v1.10.0, v1.66.1 | Apache-2.0; GPL-2.0 and LGPL-2.1 code (QEMU, libvirt, qemu-img) inside the images | Operator YAML vendored unchanged in `platform/vms/operators/`; images pulled from upstream | Apache-2.0 notice next to the two YAML files; GPL and LGPL source offer when images are conveyed |
+| KubeVirt and CDI | v1.10.0, v1.67.0 | Apache-2.0; GPL-2.0 and LGPL-2.1 code (QEMU, libvirt, qemu-img) inside the images | Operator YAML vendored unchanged in `platform/vms/operators/`; images pulled from upstream | Apache-2.0 notice next to the two YAML files; GPL and LGPL source offer when images are conveyed |
 | Mail relay: boky/docker-postfix with Postfix | 5.2.1 (Postfix 3.10.13, by digest) | MIT (image and chart); Postfix EPL-2.0 OR IPL-1.0 | Outbound mail relay, unmodified | Notices; GPL source offer for Debian base packages when conveyed |
 
 ### MainBus's own images and the base layers
