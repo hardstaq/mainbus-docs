@@ -953,7 +953,7 @@ rclone copy backup:etcd/daily/<snapshot> .    # decrypted
 ```
 
 rclone is not one of the pinned workstation tools; use the release's
-version, v1.76.0.
+version (`backup.rclone.version` in the release file).
 
 An etcd snapshot restores into RKE2 with the server token of the cluster
 that took it (`$SECRETS/rke2-token`): `rke2 server --cluster-reset
@@ -1085,6 +1085,10 @@ spec:
       parameters: {barmanObjectName: db-backup, serverName: shop-db-pitr}
 ```
 
+Set `imageName` in the recovery Cluster to an image of the source's major
+version. Without it the Cluster gets the platform's default, 19 from MainBus
+0.2.1 on, and an archive written by PostgreSQL 18 does not start on 19.
+
 It reads the customer's ObjectStore `db-backup` and Secret `db-backup` in
 that namespace, and counts in its quota. Tell the customer its name; the
 customer deletes it when done.
@@ -1193,7 +1197,8 @@ customer applies its bootstrap kit again:
    naming the old server (`serverName: shop-db`), and a new server name in
    its own plugin parameters (`serverName: shop-db-2`), as in
    [A database to a point in time](#a-database-to-a-point-in-time). It keeps
-   the Cluster's name, so the application still connects to `shop-db-rw`.
+   the Cluster's name, so the application still connects to `shop-db-rw`, and
+   sets `imageName` to the major version that wrote the archive.
    `db-backup` must be back with the kit (in the customer's Git), or applied
    by the operator first ([Handing the key over](#handing-the-key-over)).
 2. **Then the kit.** The customer applies its bootstrap kit (the Secret

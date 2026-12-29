@@ -212,8 +212,8 @@ so that you know they work before you need them.
 |---|---|
 | The cluster | Starts and runs. OIDC sign-ins to it stop |
 | Forgejo | Starts and runs. The sidecar `login-source` registers the authentik login source when authentik is back |
-| Vaultwarden | Runs. Nobody signs in to a vault until authentik is back, or the operator turns the master password sign-in on again |
-| Signed-in sessions | Keep working until their tokens need a refresh |
+| Vaultwarden | Runs. People who are signed in stay signed in. Nobody signs in anew until authentik is back, or the operator turns the master password sign-in on again |
+| Other signed-in sessions | Keep working until their tokens need a refresh |
 
 **The cluster.** kube-apiserver polls the issuer's discovery document every 10
 seconds and rejects tokens until it answers, while `/readyz` and `/livez` do not

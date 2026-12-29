@@ -41,7 +41,7 @@ If two of the three servers are lost, etcd has no quorum and the Kubernetes API 
 | Forgejo | 1 | `forgejo-data`, ReadWriteOnce | Repositories, LFS objects, packages and the queue are on one volume ([below](#components-with-one-replica)) |
 | Vaultwarden | 1 | `vaultwarden-data`, ReadWriteOnce; the vault is in the platform database | Live sync is held in the process's memory ([below](#components-with-one-replica)) |
 | wg-portal | 1 | None (the platform database) | The WireGuard interface lives in the pod ([below](#components-with-one-replica)) |
-| Headlamp | 2 | None | A sticky cookie keeps a sign-in on the replica that started it; afterwards any replica serves the session |
+| Headlamp | 2 | None | A sticky cookie keeps a browser on one replica, which holds in its memory what renews the session. When that pod restarts, people may have to sign in again within the hour |
 | MainBus UI | 2 | None | Signed cookies: any replica serves any request |
 | Grafana | 2 | None (the platform database) | Sessions are in the shared database; the replicas' alerting instances find each other through `grafana-headless` |
 
@@ -76,7 +76,7 @@ None of these serves users. While one is down, reconciliation pauses. A second r
 | Barman Cloud plugin | 1 | Only the leader serves, so a second pod behind the same Service would refuse requests. Moves off a lost node after 10 seconds |
 | Flux controllers and the Flux Operator | 1 each | Leader election |
 | prometheus-operator | 1 | An outage pauses the reconciliation of Prometheus and Alertmanager |
-| Longhorn | Manager: one per node; CSI sidecars: 3 each; UI: 2; driver deployer: 1 | The CSI sidecars and the instance managers have PodDisruptionBudgets |
+| Longhorn | Manager: one per node; global manager: 2; CSI sidecars: 3 each; UI: 2; driver deployer: 1 | The global manager has a leader and a standby; without it nothing deletes the pods of a lost node. The global manager, the CSI sidecars and the instance managers have PodDisruptionBudgets |
 | metrics-server, snapshot-controller, CoreDNS autoscaler | 1 each | RKE2's add-ons |
 | Canal, Multus | One per node | DaemonSets |
 | KubeVirt: virt-api, virt-controller, virt-exportproxy | `virtualization.infra_replicas`, 2 by default | Only with [the VM component](environments.md#the-vm-component) |
@@ -88,7 +88,7 @@ None of these serves users. While one is down, reconciliation pauses. A second r
 
 Each of these is self-healing. `mainbus maintain` and `mainbus rebuild` move them, one at a time, before they drain a node, so planned work costs only their restart ([Single replicas move before the drain](maintenance.md#single-replicas-move-before-the-drain)).
 
-- **Forgejo.** Several replicas need a shared filesystem for the repositories and an external cache and queue ([helm-gitea, HA setup](https://gitea.com/gitea/helm-gitea/src/branch/main/docs/ha-setup.md)). A ReadWriteMany volume on Longhorn is served by one NFS pod ([Longhorn, RWX volumes](https://longhorn.io/docs/1.12.1/nodes-and-volumes/volumes/rwx-volumes/)), so the single point of failure would only move.
+- **Forgejo.** Several replicas need a shared filesystem for the repositories and an external cache and queue ([helm-gitea, HA setup](https://gitea.com/gitea/helm-gitea/src/branch/main/docs/ha-setup.md)). A ReadWriteMany volume on Longhorn is served by one NFS pod ([Longhorn, RWX volumes](https://longhorn.io/docs/1.13.1/nodes-and-volumes/volumes/rwx-volumes/)), so the single point of failure would only move.
 - **Vaultwarden.** Notifications between a person's devices go through the memory of one process. With two replicas, a change saved through one would not reach a client connected to the other until that client syncs.
 - **wg-portal.** One pod holds the WireGuard interface, its server key and its endpoint, and wg-portal has no mode for several instances.
 - **Loki.** It runs as a single instance, with its data in the object store.
@@ -108,6 +108,7 @@ The components in this table have a PodDisruptionBudget, and their replicas run 
 | cert-manager webhook | 3 | Chart | Topology spread |
 | Prometheus | 2 | Chart | `podAntiAffinity: hard` |
 | Alertmanager | 2 | Chart `alertmanager.podDisruptionBudget` | `podAntiAffinity: hard` |
+| Longhorn global manager | 2 | Chart `longhornGlobalManager.podDisruptionBudget`, `minAvailable: 1` | Topology spread |
 | Mail Relay | 2 | `platform/mail-relay/pdb.yaml` | Required anti-affinity |
 | Backup gateways | 2 each | `platform/backup` | Topology spread by hostname; `sessionAffinity: ClientIP` |
 | VPN resolver | 2 | `platform/vpn-dns/pdb.yaml` | Topology spread |

@@ -199,11 +199,14 @@ used: it dedicates CPU cores and needs hugepages.
 Limits
 ([the Longhorn component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/longhorn/README.md)):
 
-- **Network policies.** Longhorn's own network policies are off, except the
-  chart's `longhorn-manager` policy, which admits the manager's API port
-  9500 from Longhorn's own pods only.
-- **Resource requests.** longhorn-manager, the seven CSI containers and
-  instance-manager have resource requests. Neither the chart nor Longhorn
+- **Network policies.** `networkPolicies.enabled` is off. The chart's policies
+  for Longhorn's internal traffic are on: they admit the manager's API port
+  9500 and the instance-managers' iSCSI port 3260 from Longhorn's own pods
+  only. Who reaches port 3260 can read and write the blocks of the volumes
+  attached on that node. A node always reaches its own instance-manager, so
+  volumes attach.
+- **Resource requests.** longhorn-manager, longhorn-global-manager, the seven
+  CSI containers and instance-manager have resource requests. Neither the chart nor Longhorn
   has a setting for longhorn-ui, the driver deployer, engine-image,
   share-manager and the Jobs.
 - **Memory pressure.** instance-manager's request is CPU only, so the
@@ -341,8 +344,8 @@ clusters), Portainer (its own users, a paid edition) and desktop tools
 (every user installs something; Lens is paid for companies).
 
 Limits: a viewer's cluster overview stays partly empty (`view` has no
-Nodes). A pending OIDC sign-in is held in the memory of one pod, so
-Traefik's sticky cookie keeps a browser on that pod
+Nodes). A pending OIDC sign-in, and what renews a session, are held in the
+memory of one pod, so Traefik's sticky cookie keeps a browser on that pod
 ([Replication](replication.md)).
 
 ## Password manager

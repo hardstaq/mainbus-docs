@@ -384,9 +384,10 @@ As the test user, on that device:
   on the first sign-in. A clone over HTTPS with an access token works
   ([Customer manual](customer-manual.md)).
 - **The password manager**, `https://pass.<domain>`: single sign-on creates
-  the account at the first sign-in, with no invitation. A Bitwarden client with
-  the server URL `https://pass.<domain>` does the same through the system
-  browser; it needs the VPN and the trusted CA. A master password sign-in is
+  the account at the first sign-in, with no invitation. A Bitwarden client,
+  version 2026.10.1 or later (desktop: 2026.10.2), with the server URL
+  `https://pass.<domain>` does the same through the system browser; it needs the
+  VPN and the trusted CA. A master password sign-in is
   refused ("SSO sign-in is required"), as intended. An invitation from
   `/admin`, Users, Invite User, works and is optional.
 - **The dashboards**, `https://grafana.<domain>`: "Sign in with MainBus" gives

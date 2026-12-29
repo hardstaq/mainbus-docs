@@ -357,6 +357,14 @@ Each alert's `runbook_url` links its upstream runbook
 - **They change with each KubeVirt or CDI release.** Read the monitoring
   changes in the release notes when you change either version.
 
+The monitoring stack's chart (kube-prometheus-stack) also brings rules, on every
+installation: for Kubernetes, the nodes and the stack itself, such as
+`KubeJobFailed`, `KubePersistentVolumeFillingUp` and
+`PrometheusOperatorResourceError` (a Prometheus or an Alertmanager that is not
+healthy for over five minutes). They go to the operator too and have no section
+on this page. Their `runbook_url` links the upstream runbook, which does not
+exist yet for every one of them.
+
 ## authentik's invariant alerts
 
 `MainBusAuthentikInvariantChanged` fires when someone other than the

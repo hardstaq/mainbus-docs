@@ -468,10 +468,15 @@ your master password.
 ### Use the apps
 
 Use the Bitwarden browser extension, desktop app, phone app or command line
-(`bw login --sso`, version 2026 or later). Each device needs the server URL
-above, the VPN on, and the platform's root certificate, which your operator
-sends you. A phone may need the certificate trusted separately. Check the apps
-your company uses before you roll them out.
+(`bw login --sso`), version 2026.10.1 or later (desktop: 2026.10.2). Older apps
+cannot use an account created on MainBus 0.2.1 or later. Each device needs the
+server URL above, the VPN on, and the platform's root certificate, which your
+operator sends you. A phone may need the certificate trusted separately. Check
+the apps your company uses before you roll them out.
+
+Use Bitwarden's own apps. The server refuses a sign-in without the header
+`Bitwarden-Client-Version` (`version_header_missing`), which a script or another
+client may not send.
 
 ### API keys
 
@@ -493,9 +498,10 @@ The company changes the passwords you could see.
 
 ### If the sign-in service is down
 
-You cannot sign in or add a new device until it is back. A vault that is open
-or cached on a device still unlocks with your master password. In a long
-outage the operator can turn the master password sign-in back on for a time.
+You cannot sign in or add a new device until it is back. An app that is signed
+in stays signed in, and its vault still unlocks with your master password. In a
+long outage the operator can turn the master password sign-in back on for a
+time.
 
 ### For customer administrators
 
@@ -507,6 +513,9 @@ outage the operator can turn the master password sign-in back on for a time.
 - **When someone leaves,** ask the operator to disable the password manager
   account the same day you deactivate the person. If the person owned an
   organisation, ask for the organisation's API key to be rotated.
+- **The policy "Account recovery administration"** of an organisation can be
+  switched on only while its policy "Single organization" is on, and has to be
+  switched off before that one.
 - **Accounts from before single sign-on:** tell your operator before single
   sign-on is turned on. The old sign-in stops, and each account is linked to
   its authentik user at the first single sign-on, in a short window the
@@ -1118,8 +1127,10 @@ allowed. The encryption and retention are then yours, not the platform's.
   copy of a running database's volume would not be consistent.
 - Schedule base backups at 00:30, as above: before the platform's own at 01:00
   and the volumes' at 02:00.
-- Set `imageName` to a PostgreSQL image of your choice, so that you decide when
-  PostgreSQL moves. Without it, a platform release can move the minor version.
+- Set `imageName` to a PostgreSQL image of your choice. Without it, a new
+  Cluster gets the platform's default major version: 19 from MainBus 0.2.1
+  on, 18 before. An existing Cluster keeps its version, but one that is deleted
+  and applied again is a new one, so write the image it runs into its manifest.
 
 #### Recover to a point in time
 
@@ -1149,6 +1160,9 @@ spec:
       parameters: {barmanObjectName: db-backup, serverName: shop-db-pitr}
 ```
 
+Set `imageName` in the recovery Cluster to an image of the source's major
+version. An archive written by PostgreSQL 18 does not start on 19.
+
 1. Choose a time in UTC within the retention, after the oldest base backup
    kept.
 2. Once the Cluster is ready, read from `shop-db-pitr-rw`. Copy out what you
@@ -1175,8 +1189,10 @@ instance. The archive and the base backups are in the backup store, not in your
 quota.
 
 **Upgrades.** An update of CloudNativePG or of its backup plugin in a platform
-release restarts your instances one at a time: with two instances a switchover
-of a few seconds, with one a restart.
+release restarts your instances one at a time, the primary last. By default the
+primary restarts in place, and the database is away meanwhile. With two or more
+instances and `primaryUpdateMethod: switchover` in the Cluster, a replica takes
+over instead.
 
 **Who.** Your administrators and developers create and change databases;
 viewers see them.
@@ -1189,8 +1205,8 @@ refuses to archive; the platform warns the operator.
 
 So the operator and you recover each database from its archive first. Use a
 recovery Cluster as above whose `source` is the old database and whose
-`serverName` is new (for example `shop-db-2`), and point your application at
-it.
+`serverName` is new (for example `shop-db-2`), with the `imageName` of the old
+database's major version, and point your application at it.
 
 ### Your Kubernetes objects: keep them in Git
 
@@ -1255,6 +1271,11 @@ It makes four things, always something new, never over what exists:
 Each is shown first as YAML with the cluster's own verdict (a dry run), then
 created. The page acts with your own rights, as kubectl and Headlamp do, so
 RBAC, the rules above and your quota apply.
+
+A database recovered from the archive of a deleted one gets the platform's
+default major version of PostgreSQL. If the deleted one ran another, 18 for
+example, take the YAML of the preview, add an `imageName` of that version and
+apply it with kubectl.
 
 It never makes the Secret `db-backup`: without it, the database form says whom
 to ask. It deletes nothing; delete with kubectl or Headlamp, or in your Git.

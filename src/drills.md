@@ -66,7 +66,8 @@ The Ansible log is under
 
 An hourly job that runs while the restore has a component down fails for the
 drill, not for itself. An example is `vpn-leavers` while authentik does not
-answer. The drill runs such a job again, and the smoke judges that run:
+answer for longer than the job retries, about five minutes. The drill runs such
+a job again, and the smoke judges that run:
 
 - A second run that fails, or does not finish in 600 s, is tried again up to
   five times, 30 s apart. Then it fails the drill.
@@ -272,9 +273,10 @@ Kustomization and the smoke.
    deleted) and starts `rke2-server`, which returns once the server is a
    member.
 9. On the workstation, it checks the API through its virtual address and the
-   cgroup driver of every kubelet. It restarts the pods of Longhorn's
-   manager and Traefik (`release_drill_etcd_restart_after`), then waits up to
-   25 minutes for the cluster to be healthy.
+   cgroup driver of every kubelet. It restarts the pods of Longhorn's two
+   managers (`longhorn-manager` and `longhorn-global-manager`) and of Traefik
+   (`release_drill_etcd_restart_after`), then waits up to 25 minutes for the
+   cluster to be healthy.
 10. It checks what a status from the snapshot cannot fake: every node's Ready
     heartbeat is newer than the stop, every Flux Kustomization handles a
     reconcile requested now, and the platform database's primary answers SQL
@@ -355,6 +357,7 @@ EndpointSlices. The drill does this; by hand, run:
 
 ```sh
 kubectl -n longhorn-system delete pod -l app=longhorn-manager
+kubectl -n longhorn-system delete pod -l app=longhorn-global-manager
 kubectl -n kube-system delete pod -l app.kubernetes.io/name=rke2-traefik
 ```
 
