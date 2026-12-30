@@ -198,6 +198,7 @@ kube-state-metrics reports it from the readiness probes.
 | [`MainBusAuthentikPoolerQueueing`](#mainbusauthentikpoolerqueueing) | warning | operator | authentik's Pooler has had clients waiting at every check for 2 min |
 | [`MainBusVPNAddressReconcileFailing`](#mainbusvpnaddressreconcilefailing) | warning | operator | on Hetzner Cloud and AWS, the VPN address's reconcile on keepalived's MASTER has failed for 2 min |
 | [`MainBusVPNAddressUnheld`](#mainbusvpnaddressunheld) | critical | operator | on Hetzner Cloud and AWS, no server has held the VPN address for 2 min |
+| [`MainBusVPNAddressServerNotReady`](#mainbusvpnaddressservernotready) | warning | operator | on Hetzner Cloud and AWS, a server nobody cordoned has not been able to take the VPN address for 5 min: its keepalived is in FAULT or stopped |
 | [`MainBusVPNMetricsMissing`](#mainbusvpnmetricsmissing) | warning | operator | no wg-portal metrics target has answered for 10 min while its pod is ready |
 | [`MainBusVPNNoPeers`](#mainbusvpnnopeers) | critical | operator | a ready wg-portal pod exports no peer for 15 min (a Deployment over an hour old): `wg0` is missing or disabled |
 | [`MainBusVPNNoHandshakes`](#mainbusvpnnohandshakes) | warning | operator | peers exist and none has completed a WireGuard handshake in 3 days (a Deployment at least 3 days old), for 1 h |
@@ -252,7 +253,7 @@ names, per component, the alerts that watch it.
 | `MainBusNodeNotReady`, `MainBusNodeCordonedTooLong` | `kube_node_status_condition`, `kube_node_spec_unschedulable` | kube-state-metrics |
 | `MainBusVPNDown` | `kube_deployment_status_replicas_available` of `mainbus-vpn/wg-portal` | kube-state-metrics |
 | `MainBusVPNMetricsMissing`, `MainBusVPNNoPeers`, `MainBusVPNNoHandshakes` | `up`, `wireguard_peer_up`, `wireguard_peer_last_handshake_seconds`, with the labels `name`, `user` and `addresses` dropped | PodMonitor `mainbus-vpn/wg-portal`, port 8787 |
-| `MainBusVPNAddress*` | `mainbus_vpn_address_held`, `mainbus_vpn_address_reconcile_ok`, which each server writes to `/run/mainbus-vpn-address.prom` | Alloy's unix exporter, `textfile` |
+| `MainBusVPNAddress*` | `mainbus_vpn_address_held`, `mainbus_vpn_address_reconcile_ok`, `mainbus_vpn_address_ready`, which each server writes to `/run/mainbus-vpn-address.prom` | Alloy's unix exporter, `textfile` |
 | `MainBusForgejoVolumeFillingUp` | `kubelet_volume_stats_*` | the kubelet's ServiceMonitor |
 | `MainBusMetricsRetentionCutBySize` | `prometheus_tsdb_size_retentions_total` | Prometheus's ServiceMonitor |
 | `MainBusLogsStoreWriteFailing` | `loki_ingester_chunks_flush_failures_total`, `loki_s3_request_duration_seconds_count` (`operation="S3.PutObject"`, by `status_code`) | Loki's ServiceMonitor |
@@ -1855,6 +1856,34 @@ with no other server taking over.
 3. To move the address now, whatever keepalived says, use the operator's
    token: `mainbus failover -e <env> --to <node>`.
 
+### MainBusVPNAddressServerNotReady
+
+On Hetzner Cloud and AWS, keepalived on this server has been neither MASTER
+nor BACKUP for 5 minutes. The VPN still works if another server holds the
+address, but there is one server less to take over. A cordoned server is left
+out: `mainbus maintain` stops keepalived there before the drain.
+
+1. On the server the alert names, read the state and the reason:
+
+   ```sh
+   systemctl status keepalived
+   cat /run/mainbus/vrrp-state
+   journalctl -b -u keepalived
+   ```
+2. `FAULT`: the check of the local etcd member fails. Run
+   `/etc/mainbus/keepalived/etcd-health http://<node-ip>:2381/health; echo $?`.
+   If it does not print 0, repair etcd on this server first
+   (`journalctl -u rke2-server`).
+3. No state file, or a check that passes by hand while the state is `FAULT`:
+   SELinux may not let keepalived run its scripts. Run
+   `mainbus up -e <env>`, which gives them their type again.
+4. keepalived is stopped, for example by a `mainbus maintain` that did not
+   finish ([When a run stopped](maintenance.md#when-a-run-stopped)): start it
+   with `systemctl start keepalived`.
+
+`/run/mainbus/vrrp-state` then says MASTER or BACKUP within seconds, and the
+alert ends.
+
 ### MainBusVPNMetricsMissing
 
 wg-portal has a ready pod, but its metrics have not answered for 10 minutes.
@@ -1939,7 +1968,8 @@ alert names no peer, because the metrics are stored without the peers' names.
    interface is `MainBusVPNNoPeers`.
 3. Check that the VPN address reaches the pod.
    - Hetzner Cloud and AWS: `MainBusVPNAddressUnheld`,
-     `MainBusVPNAddressReconcileFailing`, and `externalIPs` of the Service
+     `MainBusVPNAddressReconcileFailing`,
+     `MainBusVPNAddressServerNotReady`, and `externalIPs` of the Service
      `wg-portal-wireguard`.
    - Local environment: kube-vip's announcement.
 4. Check that the provider's firewall and the nodes' firewall admit the VPN's
