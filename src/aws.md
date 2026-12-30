@@ -79,6 +79,13 @@ You need:
    mainbus secret-set -e aws1 --file clusters/aws1/secrets/monitoring/logs-store.sops.yaml
    ```
 
+   Try the access keys and the mail login at their services
+   ([Check the typed credentials](secrets.md#check-the-typed-credentials)):
+
+   ```sh
+   mainbus secret-check -e aws1
+   ```
+
    [Back up the age key](secrets.md#back-up-the-key) at once and add both
    deploy keys.
 9. **Check, commit and push** the environment repository. Flux reads what is
@@ -96,8 +103,8 @@ You need:
     mainbus aws-smoke -e aws1
     ```
 
-`mainbus reserve`, `mainbus node-image`, `mainbus up` and `mainbus aws-smoke`
-each ask for one YubiKey PIN and one touch.
+`mainbus reserve`, `mainbus node-image`, `mainbus secret-check`, `mainbus up`
+and `mainbus aws-smoke` each ask for one YubiKey PIN and one touch.
 
 Every step is safe to run again. `mainbus reserve` changes nothing when the
 stack is current, `mainbus node-image` keeps the AMI it finds, and

@@ -68,6 +68,14 @@ Check the limit of the cluster project in the Hetzner Console first.
    mainbus secret-set -e <env> --file clusters/<env>/secrets/monitoring/logs-store.sops.yaml
    ```
 
+   Try the tokens and what you typed at their services. This creates nothing
+   and sends no mail
+   ([Check the typed credentials](secrets.md#check-the-typed-credentials)):
+
+   ```sh
+   mainbus secret-check -e <env>
+   ```
+
    [Back up the age key](secrets.md#back-up-the-key) at once. Add both
    deploy keys, read only: `flux-deploy-key` on the environment repository
    and `flux-code-key` on the code repository.
@@ -91,8 +99,8 @@ Check the limit of the cluster project in the Hetzner Console first.
    mainbus smoke -e <env>
    ```
 
-`mainbus reserve`, `mainbus node-image` and `mainbus up` each ask for one
-YubiKey PIN and one touch.
+`mainbus reserve`, `mainbus secret-check`, `mainbus node-image` and
+`mainbus up` each ask for one YubiKey PIN and one touch.
 
 Every step is safe to run again. `mainbus reserve` writes the same addresses,
 `mainbus node-image` keeps the snapshot it finds, and `mainbus up` resumes
@@ -219,6 +227,8 @@ It goes to sops through a pipe and is never an argument, a file in clear or
 part of the output; only its length is shown.
 
 A rotated failover token reaches the servers with the next `mainbus up`.
+[`mainbus secret-check`](secrets.md#check-the-typed-credentials) says whether
+the stored tokens work and are Read & Write.
 
 ## Store the tokens on hardware keys {#the-token-ceremony}
 
@@ -666,7 +676,8 @@ traffic between its EU locations is free.
 
 4. **Name the buckets** in `environment.yml`: `logs.bucket` and
    `backup_store`. Commit `environment.yml`, `typed_secrets.yml` and both
-   `*.sops.yaml` files, and push.
+   `*.sops.yaml` files, and push. `mainbus secret-check -e <env>` tries both
+   keys at once, by the rules below.
 5. **Run `mainbus up -e <env>`.** Before it changes anything, its preflight
    refuses:
    - a key that the store does not accept;
