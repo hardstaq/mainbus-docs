@@ -22,7 +22,7 @@ env:
   MDBOOK_VERSION: v0.5.4
   MDBOOK_SHA256: 3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7
   # The release the pages describe (their links into the code use this tag).
-  CODE_REF: v0.2.1
+  CODE_REF: v0.2.2
   WRANGLER_VERSION: 4.177.0
 
 jobs:

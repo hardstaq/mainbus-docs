@@ -18,7 +18,7 @@ A self-healing component is not highly available: it is unavailable while its po
 The platform database runs three PostgreSQL instances, one per node, with automatic failover.
 
 - **Replication is asynchronous.** A failover can lose the last transactions the primary had acknowledged.
-- **Failover time.** When the primary's node fails, expect about two minutes until a new primary accepts writes ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md), "Node loss and failover").
+- **Failover time.** When the primary's node fails, expect about two minutes until a new primary accepts writes ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/README.md), "Node loss and failover").
 - **Storage.** Longhorn keeps `storage.replicas` copies of each instance's volumes. With three replicas that is nine copies of the data, so plan disk space for them.
 
 ### When a server fails {#when-a-server-dies}
@@ -126,7 +126,7 @@ The StatefulSets (Prometheus, Alertmanager, Mail Relay) use required anti-affini
 
 Size the nodes so that two of three hold the requests of the whole installation. Otherwise some pods stay Pending while a node is drained or lost.
 
-1. Read what each workload requests in [Sizing](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/sizing.md). An environment changes these values in its [`sizing` section](environments.md#the-sizing-section).
+1. Read what each workload requests in [Sizing](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/sizing.md). An environment changes these values in its [`sizing` section](environments.md#the-sizing-section).
 2. Compare the total with the Allocatable of two nodes: their capacity less what [the `kubelet` section](environments.md#the-kubelet-section) reserves. The section has the figures for two node sizes.
 3. Run `mainbus sizing` for a recommendation from the number of people and the load you expect.
 

@@ -15,8 +15,8 @@ Everything runs in the namespace `mainbus-monitoring`.
 
 | Component | What it does |
 |---|---|
-| Alloy | The only agent: runs on every node and collects metrics, logs and certificate dates ([README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-collector/README.md)) |
-| Prometheus | Stores the metrics in two replicas. It scrapes nothing itself: Alloy writes to each replica ([README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/README.md)) |
+| Alloy | The only agent: runs on every node and collects metrics, logs and certificate dates ([README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-collector/README.md)) |
+| Prometheus | Stores the metrics in two replicas. It scrapes nothing itself: Alloy writes to each replica ([README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/README.md)) |
 | Loki | Stores the logs in the logs bucket |
 | Alertmanager | Sends the alerts to the operator's webhook or Discord channel |
 | Grafana | Shows metrics, logs and alerts |
@@ -44,7 +44,7 @@ Who can read which logs, and what limits it, is in
 
 ## What is watched {#what-is-watched-and-what-is-not}
 
-[platform/monitoring-coverage.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-coverage.yaml)
+[platform/monitoring-coverage.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-coverage.yaml)
 is the register of the monitoring. It has one entry per platform component and
 one for each part outside the platform's manifests: the nodes, the control
 plane, kube-vip, the node firewall, the CNI, Flux and the backup store. Each

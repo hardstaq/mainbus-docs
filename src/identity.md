@@ -11,7 +11,7 @@ token.
 - For the customer's view:
   [Customer manual](customer-manual.md#your-people-who-may-do-what).
 - For authentik's own configuration:
-  [platform/authentik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/README.md).
+  [platform/authentik](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/README.md).
 
 ## Why OIDC, not LDAP
 
@@ -88,10 +88,10 @@ The mappings are in the code:
 
 | Tool | Setting | File |
 |---|---|---|
-| Grafana | `role_attribute_path`, `role_attribute_strict` | [platform/monitoring-metrics/helmrelease.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/helmrelease.yaml) |
-| Forgejo | `ADMIN_GROUP`, `GROUP_TEAM_MAP` | [platform/forgejo/helmrelease.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/forgejo/helmrelease.yaml) |
-| wg-portal | `allowed_user_groups`, `admin_mapping` | [platform/wg-portal/config.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/wg-portal/config.yaml) |
-| Vaultwarden | the access policy | [platform/authentik/blueprints/vaultwarden.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/blueprints/vaultwarden.yaml) |
+| Grafana | `role_attribute_path`, `role_attribute_strict` | [platform/monitoring-metrics/helmrelease.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/helmrelease.yaml) |
+| Forgejo | `ADMIN_GROUP`, `GROUP_TEAM_MAP` | [platform/forgejo/helmrelease.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/forgejo/helmrelease.yaml) |
+| wg-portal | `allowed_user_groups`, `admin_mapping` | [platform/wg-portal/config.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/wg-portal/config.yaml) |
+| Vaultwarden | the access policy | [platform/authentik/blueprints/vaultwarden.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/blueprints/vaultwarden.yaml) |
 
 > **Warning:** Whoever puts a user in `mainbus-admins` and gets that group into
 > the token owns cluster-admin, Grafana's Admin role and Forgejo site
@@ -114,7 +114,7 @@ MainBus limits what a mistake or an abuse can reach in four ways:
    Vaultwarden, the MainBus UI), puts a `mainbus-*` group other than
    `mainbus-vpn-users` into the token only for `akadmin` and the environment's
    `operator.usernames`
-   ([claims.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/blueprints/claims.yaml)).
+   ([claims.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/blueprints/claims.yaml)).
    An escalation inside authentik is therefore not an administrator downstream.
 2. **The operator's user names exist first.** Create every name in
    `operator.usernames` before the first customer administrator. Otherwise a
@@ -134,13 +134,13 @@ Tell a customer who asks.
 ## Customer administrators in authentik
 
 The group `customer-admins` holds the role `customer-admin`
-([customer-admins.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/blueprints/customer-admins.yaml)):
+([customer-admins.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/blueprints/customer-admins.yaml)):
 
 | Scope | Rights |
 |---|---|
 | Global | `access_admin_interface`, `add_user`, `view_user`, `view_group`. A customer administrator sees every user and group, the operator's included, and cannot edit them |
 | The users customer administrators create | `change_user`, `delete_user`, `reset_user_password`. The rights go to the role, so every customer administrator manages a user any of them created |
-| `mainbus-vpn-users`, `customer-developers`, `customer-viewers` | add and remove members ([customer-groups.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/blueprints/customer-groups.yaml)) |
+| `mainbus-vpn-users`, `customer-developers`, `customer-viewers` | add and remove members ([customer-groups.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/blueprints/customer-groups.yaml)) |
 
 The role never holds:
 
@@ -151,7 +151,7 @@ The role never holds:
 
 **Impersonation is off for everyone**, superusers and the operator included. The
 tenant settings Job sets it
-([platform/authentik/support](https://github.com/hardstaq/mainbus/tree/v0.2.1/platform/authentik/support)).
+([platform/authentik/support](https://github.com/hardstaq/mainbus/tree/v0.2.2/platform/authentik/support)).
 
 ### Limits to know
 
@@ -197,7 +197,7 @@ way in that does not depend on it.
 | Grafana | OIDC with PKCE | the local `admin`, password in the Secret `mainbus-monitoring/grafana` |
 | Forgejo | OIDC login source `MainBus`, registered by the `login-source` sidecar; an account is created at the first sign-in and never linked to an existing one by name or e-mail (`ACCOUNT_LINKING` disabled) | the local `mainbus-admin`, from the SOPS Secret `forgejo-admin` |
 | wg-portal | OIDC, by group | the local `mainbus-admin` |
-| Vaultwarden | single sign-on through authentik only (`SSO_ONLY`) | the `/admin` token page; signing in to vaults needs the master password sign-in turned back on ([platform/vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vaultwarden/README.md)) |
+| Vaultwarden | single sign-on through authentik only (`SSO_ONLY`) | the `/admin` token page; signing in to vaults needs the master password sign-in turned back on ([platform/vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vaultwarden/README.md)) |
 | MainBus UI | OIDC with PKCE, confidential client | none needed: it holds no rights of its own; its support page works without sign-in |
 | Platform database | no network superuser (`enableSuperuserAccess: false`) | `kubectl cnpg psql` with cluster-admin |
 
@@ -222,7 +222,7 @@ authentik.
 
 A malformed authentication configuration file does stop the API server at start.
 MainBus therefore checks the file offline and rolls it out one server at a time
-([platform/cluster-access](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/cluster-access/README.md)).
+([platform/cluster-access](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/cluster-access/README.md)).
 
 **Forgejo.** A startup probe lets the server start after one bounded attempt to
 reach authentik, and the sidecar retries without stopping the pod.
@@ -262,7 +262,7 @@ VPN connected**.
 ## The VPN leavers job
 
 wg-portal does not sync users from authentik. An hourly CronJob does it instead
-([platform/vpn-leavers](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vpn-leavers/README.md)).
+([platform/vpn-leavers](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vpn-leavers/README.md)).
 It reads the members of `mainbus-vpn-users`, `mainbus-admins` and
 `customer-admins`, then:
 

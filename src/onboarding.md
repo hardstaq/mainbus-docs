@@ -147,7 +147,7 @@ Lock ([Buckets](hcloud.md#the-buckets)).
 
 Its key is the cluster project's, typed in. Declare
 `monitoring/logs-store.sops.yaml` in `typed_secrets.yml` and write it
-([platform/monitoring-logs](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-logs/README.md)):
+([platform/monitoring-logs](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-logs/README.md)):
 
 ```sh
 mainbus secret-set -e <env> --file clusters/<env>/secrets/monitoring/logs-store.sops.yaml
@@ -160,7 +160,7 @@ that sees the logs bucket.
 
 Every component's mail leaves through the Mail Relay to the environment's
 upstream
-([platform/mail-relay](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mail-relay/README.md)).
+([platform/mail-relay](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mail-relay/README.md)).
 Use the customer's own provider, or a transactional provider on the customer's
 domain, never the operator's account.
 

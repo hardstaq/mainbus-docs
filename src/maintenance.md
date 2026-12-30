@@ -153,7 +153,7 @@ an installed one is upgraded by `mainbus maintain`.
    > **Warning:** If the release also has a new Longhorn, run no
    > `mainbus maintain` or `mainbus rebuild` and migrate no VM until every
    > volume is on the new engine
-   > ([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/longhorn/README.md),
+   > ([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/longhorn/README.md),
    > "The upgrade, step by step"). A drain migrates the VMs, and a migration
    > during the engine upgrade can leave a VM's disk stuck between two engines.
 
@@ -272,7 +272,7 @@ Plan for VM downtime during node maintenance.
 - **With its own `evictionStrategy: LiveMigrate` on a ReadWriteOnce disk**, a
   VM blocks the drain until the timeout.
 
-See [Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vms/README.md).
+See [Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vms/README.md).
 
 ## Unattended updates
 

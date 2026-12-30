@@ -6,10 +6,10 @@ on their authentik groups.
 
 The same sign-in serves the command line (`mainbus kubeconfig` or kubelogin),
 the cluster UI
-([platform/headlamp](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/headlamp/README.md))
+([platform/headlamp](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/headlamp/README.md))
 and [the MainBus UI's backups pages](#the-mainbus-uis-backups-pages). The
 configuration is in
-[platform/cluster-access](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/cluster-access/README.md).
+[platform/cluster-access](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/cluster-access/README.md).
 
 ## Who may do what
 
@@ -30,7 +30,7 @@ customer's person put in it gets nothing.
 **The customer's groups.** Everybody at a customer is in `mainbus-vpn-users`,
 engineers also in `customer-developers` or `customer-viewers`, and
 administrators in `customer-admins`
-([platform/authentik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/README.md)).
+([platform/authentik](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/README.md)).
 
 These groups reach a customer namespace through RoleBindings in the customer
 repository (`namespaces/c-<name>/access.yaml` and `team-access.yaml`), never
@@ -42,7 +42,7 @@ group.
 
 The [customer manual](customer-manual.md#your-people-who-may-do-what) says it
 for the customer, and
-[platform/customer-namespaces](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/customer-namespaces/README.md)
+[platform/customer-namespaces](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/customer-namespaces/README.md)
 how it is configured.
 
 ### Change a person's groups
@@ -248,7 +248,7 @@ The administrator's client certificate is never read, used or copied.
 `https://ui.<domain>/kubectl/cluster`, a public document of the MainBus UI with
 the installation's name, the API server's address, the cluster's CA,
 authentik's issuer and the client ID. Nothing in it is secret or personal
-([platform/mainbus-ui](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ui/README.md)).
+([platform/mainbus-ui](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ui/README.md)).
 
 curl reads it over https, trusting the system's CA store or, with
 `--ca <file>`, that file only. It follows no redirect and reads no `~/.curlrc`.
@@ -315,7 +315,7 @@ token, refreshing it while the refresh token is valid.
 
 MainBus does not install it. The pinned version is in the release file,
 `releases/<release>.yaml` in
-[releases/](https://github.com/hardstaq/mainbus/tree/v0.2.1/releases)
+[releases/](https://github.com/hardstaq/mainbus/tree/v0.2.2/releases)
 (`cluster_access.kubelogin`).
 
 ### Install kubelogin
@@ -408,7 +408,7 @@ for the browser session.
 ## The MainBus UI's backups pages
 
 The Backups pages of the MainBus UI (`https://ui.<domain>`,
-[platform/mainbus-ui](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ui/README.md))
+[platform/mainbus-ui](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ui/README.md))
 are for the customer's people who may manage backups in a namespace. They show
 the namespace's claims, volume snapshots, databases with their recovery window,
 and quota. They offer four writes:
@@ -431,11 +431,11 @@ The UI holds no write right of its own in any customer namespace.
 **Not for the operator.** The API server refuses a MainBus UI token that carries
 `mainbus-admins` or `mainbus-viewers`, the groups bound cluster-wide, so a token
 passing through the UI is never worth more than a customer's
-([platform/cluster-access](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/cluster-access/README.md)).
+([platform/cluster-access](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/cluster-access/README.md)).
 The operator manages backups with kubectl or Headlamp.
 
 **The token.** authentik's application `mainbus-ui` is a confidential client
-([mainbus-ui.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/blueprints/mainbus-ui.yaml)).
+([mainbus-ui.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/blueprints/mainbus-ui.yaml)).
 Its ID token lives one hour (`access_token_validity: hours=1`), without a
 refresh token. When it ends, or when a form needs more time than it has left,
 the UI sends the person through authentik again, silently while their authentik
@@ -474,7 +474,7 @@ kube-proxy programs the Service addresses on the node itself. `traefik-vpn` has
 same node, and NetworkPolicy always admits a node's own traffic to its pods.
 containerd uses the same entries to pull MainBus's own image from the registry
 at `git.<domain>`
-([platform/mainbus-ui](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ui/README.md)).
+([platform/mainbus-ui](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ui/README.md)).
 
 `/etc/hosts` depends on nothing but Ansible and works the same with every
 provider. The alternatives do not:

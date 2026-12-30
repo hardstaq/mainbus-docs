@@ -88,7 +88,7 @@ If a check fails:
 
 - **No tunnel file.** wg-portal was not Ready when `mainbus up` ran, which
   then says so. Run `mainbus up` again
-  ([VPN portal](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/wg-portal/README.md)).
+  ([VPN portal](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/wg-portal/README.md)).
 - **The connection does not come up.** After a fresh installation the keys
   changed: import the file again
   ([Reaching the web tools](local-environment.md#reaching-the-web-tools-the-vpn)).
@@ -117,7 +117,7 @@ These records are needed outside MainBus:
 | Record | Who creates it | How to check it | When |
 |---|---|---|---|
 | The sender domain's SPF, DKIM and DMARC | the owner of `mail.sender_domain`, with the provider's values | [section 4](#4-outbound-mail-end-to-end) | always, for mail to arrive |
-| `canary.<domain>`, an `A` record to the public ingress | the operator, by hand; MainBus never calls a DNS API | `mainbus test-public-ingress -e <env>` asks two public resolvers and prints the record it wants ([Tests](https://github.com/hardstaq/mainbus/blob/v0.2.1/tests/README.md)) | only to prove the public ingress, on stage `lab` or `pre` |
+| `canary.<domain>`, an `A` record to the public ingress | the operator, by hand; MainBus never calls a DNS API | `mainbus test-public-ingress -e <env>` asks two public resolvers and prints the record it wants ([Tests](https://github.com/hardstaq/mainbus/blob/v0.2.2/tests/README.md)) | only to prove the public ingress, on stage `lab` or `pre` |
 | A customer's public application names | the customer, to the public ingress | `dig` against a public resolver | only for a customer's public application |
 
 Check that the platform's names are not public by mistake: `dig +short
@@ -135,7 +135,7 @@ through the mail provider. The rest of the platform can be healthy while no
 mail arrives.
 
 **What the relay needs**
-([Mail Relay](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mail-relay/README.md)):
+([Mail Relay](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mail-relay/README.md)):
 
 - the `mail` section of `environment.yml`: `upstream.host`, `upstream.port`
   (a submission port, 587 with STARTTLS), `from` (inside `sender_domain`, and
@@ -253,7 +253,7 @@ Pass: you are in. A user name that is not in `operator.usernames` gets no
 ### Single sign-on to each tool
 
 Sign in as that administrator to each of these
-([authentik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/README.md)):
+([authentik](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/README.md)):
 
 | Tool | Address | Pass |
 |---|---|---|
@@ -270,7 +270,7 @@ sees the users and peers. A person in `mainbus-vpn-users` sees only their own
 configuration. A refusal at authentik is a user in none of the three groups.
 
 **The password manager.** Its only sign-in is single sign-on
-([Vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vaultwarden/README.md)).
+([Vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vaultwarden/README.md)).
 Enter your address, choose "Sign in with MainBus", sign in at authentik, and
 set a master password when asked. If it fails:
 
@@ -304,7 +304,7 @@ the operator receives a configuration by mail, connects from another network,
 and signs in. Sections 2 and 4 are complete only once it passes.
 
 You act as the customer's administrator does, from the operator's tunnel
-([VPN portal](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/wg-portal/README.md),
+([VPN portal](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/wg-portal/README.md),
 "A peer for a new user").
 
 ### Create the user's peer
@@ -486,7 +486,7 @@ in authentik. Or keep them as the installation's standing test user.
 The leavers job disables the peers of people who are no longer in the groups,
 within the hour. It starts in dry run, which only logs what it would change:
 turn that off once you have read a run's log
-([VPN leavers](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vpn-leavers/README.md)).
+([VPN leavers](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vpn-leavers/README.md)).
 Until then, disable a leaver's peer by hand.
 
 ## 7. Backups and storage

@@ -29,13 +29,13 @@ once with `mainbus repo add ~/src/mainbus-env-local`. Flux reads two sources:
 | Ingress | Traefik (packaged with RKE2): public entrypoints on `loadbalancer.addresses.ingress`, announced by kube-vip, and a VPN-only entrypoint for the web tools. See [Addresses and names](#addresses-and-names) |
 | TLS | cert-manager with the ClusterIssuer `mainbus-ca`: an intermediate in the cluster under a root kept on the workstation. Every web service uses it |
 | Persistent volumes | Longhorn on each node's data disk, `storage.replicas` copies per volume. Use 2 here: the three nodes share one physical disk, and a third copy slows etcd's disk syncs |
-| PostgreSQL | CloudNativePG cluster `platform` in namespace `mainbus-db`: three PostgreSQL 18 instances, one per node, at `platform-rw.mainbus-db.svc` ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md)) |
-| Observability | Namespace `mainbus-monitoring`: Prometheus, Alertmanager, Grafana at `https://grafana.<domain>`, Loki (its data in the bucket `logs.bucket` of the backup store), and Grafana Alloy on every node as the only collector ([Monitoring](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/README.md)) |
-| Git, CI, registry | Forgejo 15 LTS at `https://git.<domain>`, admin `mainbus-admin`; Forgejo Actions runners in `mainbus-ci`. Git over HTTPS only, with an access token: `https://git.<domain>/<owner>/<repo>.git` ([Forgejo](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/forgejo/README.md)) |
-| Identity | authentik at `https://auth.<domain>`, configured as code through blueprints. Grafana, Forgejo, Headlamp, wg-portal, Vaultwarden and the MainBus UI sign in through it over OIDC ([authentik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/README.md)) |
+| PostgreSQL | CloudNativePG cluster `platform` in namespace `mainbus-db`: three PostgreSQL 18 instances, one per node, at `platform-rw.mainbus-db.svc` ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/README.md)) |
+| Observability | Namespace `mainbus-monitoring`: Prometheus, Alertmanager, Grafana at `https://grafana.<domain>`, Loki (its data in the bucket `logs.bucket` of the backup store), and Grafana Alloy on every node as the only collector ([Monitoring](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/README.md)) |
+| Git, CI, registry | Forgejo 15 LTS at `https://git.<domain>`, admin `mainbus-admin`; Forgejo Actions runners in `mainbus-ci`. Git over HTTPS only, with an access token: `https://git.<domain>/<owner>/<repo>.git` ([Forgejo](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/forgejo/README.md)) |
+| Identity | authentik at `https://auth.<domain>`, configured as code through blueprints. Grafana, Forgejo, Headlamp, wg-portal, Vaultwarden and the MainBus UI sign in through it over OIDC ([authentik](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/README.md)) |
 | Cluster access | Headlamp at `https://console.<domain>` for operator and customer groups; `mainbus kubeconfig` or kubelogin for the command line. The certificate kubeconfig is the break-glass path ([Cluster access](cluster-access.md)) |
-| Passwords for people | Vaultwarden at `https://pass.<domain>`, single sign-on through authentik only (`SSO_ONLY`); admin panel `/admin` with the admin token ([Vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vaultwarden/README.md)) |
-| Virtual machines | Optional component (KubeVirt and CDI), off without a `virtualization` section in `environment.yml`. To turn it on or off, see [Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vms/README.md) and [The VM component](environments.md#the-vm-component) |
+| Passwords for people | Vaultwarden at `https://pass.<domain>`, single sign-on through authentik only (`SSO_ONLY`); admin panel `/admin` with the admin token ([Vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vaultwarden/README.md)) |
+| Virtual machines | Optional component (KubeVirt and CDI), off without a `virtualization` section in `environment.yml`. To turn it on or off, see [Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vms/README.md) and [The VM component](environments.md#the-vm-component) |
 | Secrets | SOPS-encrypted files in `clusters/local/secrets/` of `mainbus-env-local`, decrypted by Flux with the environment's age key ([Secrets](secrets.md)) |
 | Backups | Garage on its own VM outside the cluster, the host of `backup_store` (`libvirt.backup_store`: sizes, MAC and pool). Everything reaches it encrypted by the gateway in `mainbus-backup` ([Backups and restore](backups.md)) |
 
@@ -63,7 +63,7 @@ RKE2's defaults), which only the VPN reaches. See
 [Reaching the web tools: the VPN](#reaching-the-web-tools-the-vpn).
 
 LoadBalancer addresses come from `loadbalancer.pool`, assigned per Service
-([Traefik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/traefik/README.md)).
+([Traefik](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/traefik/README.md)).
 
 Choose a node network that overlaps neither your home or office network nor
 RKE2's default pod and service ranges (10.42.0.0/16 and 10.43.0.0/16). Those
@@ -264,7 +264,7 @@ configuration, `wg-local.conf`, to the environment's secrets directory. The
 tunnel routes only the service CIDR and uses `vpn-dns` (`.53` of it) for
 `<domain>`. Its endpoint is `vpn.endpoint` in `environment.yml` (the
 LoadBalancer address `vpn`). See
-[wg-portal](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/wg-portal/README.md).
+[wg-portal](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/wg-portal/README.md).
 
 Import the configuration once, then bring the tunnel up when you need it:
 
@@ -649,10 +649,10 @@ read a break-glass login by hand:
 
 | Tool | Login |
 |---|---|
-| Vaultwarden | The admin token: [Vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vaultwarden/README.md), "Admin panel" |
+| Vaultwarden | The admin token: [Vaultwarden](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vaultwarden/README.md), "Admin panel" |
 | Forgejo | User `mainbus-admin`, password from the first command below |
 | Grafana | User `admin`, password from the second command below. Day to day, use the `MainBus` button as a member of the authentik group `mainbus-admins` |
-| authentik | User `akadmin`: [authentik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/README.md), "Break-glass" |
+| authentik | User `akadmin`: [authentik](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/README.md), "Break-glass" |
 
 ```sh
 kubectl -n mainbus-forgejo get secret forgejo-admin -o jsonpath='{.data.password}' | base64 -d
@@ -677,7 +677,7 @@ Support tickets are issues in the repository
    with authentik**. The mapping is applied only at an authentik sign-in,
    never in the background.
 
-See [Forgejo](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/forgejo/README.md),
+See [Forgejo](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/forgejo/README.md),
 "Support organisation".
 
 ### Run logs
@@ -760,7 +760,7 @@ environment and running; `mainbus start` workstation and the kubeconfig.
 
 `mainbus up` converges the whole installation and is safe to repeat. An
 interrupted run resumes at the next one. Versions come from the release file
-in [releases/](https://github.com/hardstaq/mainbus/tree/v0.2.1/releases) and
+in [releases/](https://github.com/hardstaq/mainbus/tree/v0.2.2/releases) and
 nowhere else.
 
 | Step | Playbook | Result |
@@ -894,7 +894,7 @@ flux get kustomizations
 ```
 
 Components with a database wait for it before they start
-([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md),
+([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/README.md),
 "Start order").
 
 ### 7. Platform CA and cluster access
@@ -903,7 +903,7 @@ The platform CA's intermediate is signed on the workstation, with the root
 kept there, and written to the Secret `cert-manager/mainbus-ca`. `up` renews
 it when it has less than 90 days left and re-issues every certificate of the
 previous one
-([mainbus-ca](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ca/README.md)).
+([mainbus-ca](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ca/README.md)).
 
 Then each API server is configured to trust authentik as an OIDC issuer, one
 node at a time, without a restart ([Cluster access](cluster-access.md)).
@@ -927,7 +927,7 @@ there.
 
 If Forgejo is not ready within 30 minutes the step says so; only the
 components that use these images wait. See
-[MainBus UI](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ui/README.md),
+[MainBus UI](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ui/README.md),
 "Image".
 
 ### What `up` does not do
@@ -983,7 +983,7 @@ database and see Flux apply it.
 - **KubeVirt `AdvancedFeatureUse`** events every few seconds on virt-api,
   virt-controller and virt-exportproxy, where the VM component runs with
   `infra_replicas: 1`. Use 2 in production
-  ([Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vms/README.md)).
+  ([Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vms/README.md)).
 - **`KubeCPUOvercommit`** on nodes with 4 vCPUs: the CPU requests exceed what
   is left after the loss of one node. Some pods then stay Pending during a
   drain, and `mainbus maintain` can stop at its timeout. With 6 vCPUs per

@@ -16,7 +16,7 @@ and every MainBus alert carries two labels:
 | | `both` | a customer limit: the customer fixes it, and the operator should know, to plan capacity |
 
 The rules are in
-[platform/monitoring-alerts/rules.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-alerts/rules.yaml).
+[platform/monitoring-alerts/rules.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-alerts/rules.yaml).
 To find out what an alert means, go to the [catalog](#catalog); each entry
 links to its runbook.
 
@@ -43,7 +43,7 @@ Alerts are grouped by `alertname`, `namespace` and `mainbus_environment`
 - A notification is sent when an alert is resolved, too.
 
 Alertmanager's configuration is `alertmanager.config` in
-[platform/monitoring-metrics/helmrelease.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/helmrelease.yaml).
+[platform/monitoring-metrics/helmrelease.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/helmrelease.yaml).
 Its SMTP settings point at the Mail Relay, so a mail receiver needs only a
 receiver with `email_configs`.
 
@@ -72,11 +72,11 @@ name, which adds the integration, the one Secret Alertmanager mounts and the
 egress rule:
 
 - webhook:
-  [monitoring-metrics/webhook](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/webhook/kustomization.yaml)
-  and [monitoring-alerts/webhook](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-alerts/webhook/kustomization.yaml)
+  [monitoring-metrics/webhook](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/webhook/kustomization.yaml)
+  and [monitoring-alerts/webhook](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-alerts/webhook/kustomization.yaml)
 - Discord:
-  [monitoring-metrics/discord](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/discord/kustomization.yaml)
-  and [monitoring-alerts/discord](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-alerts/discord/kustomization.yaml)
+  [monitoring-metrics/discord](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/discord/kustomization.yaml)
+  and [monitoring-alerts/discord](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-alerts/discord/kustomization.yaml)
 
 `monitoring-secrets` waits for the Secret `alertmanager-${alerting_receiver}`,
 so Alertmanager never mounts a Secret that is missing. The variables
@@ -236,7 +236,7 @@ Kubernetes rule set:
 | `MainBusPlatformContainerNotReady` | any container, also in pods that no workload owns, such as the database's instances and the static pods |
 | `MainBusIngressBackendUnavailable` | any platform host whose Service has no ready endpoint |
 
-[platform/monitoring-coverage.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-coverage.yaml)
+[platform/monitoring-coverage.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-coverage.yaml)
 names, per component, the alerts that watch it.
 
 ### Where the alerts read from
@@ -310,7 +310,7 @@ Alloy makes the handshakes and reads the earliest expiry date of the chain a
 port sends. Each Ingress host is probed through `traefik-vpn` with the host
 as the TLS name, so the date is what this installation's Traefik serves, not
 what a public resolver points at. The probes are described in
-[Alloy's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-collector/README.md).
+[Alloy's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-collector/README.md).
 
 The certificate alerts do not cover these cases:
 
@@ -323,7 +323,7 @@ The certificate alerts do not cover these cases:
   webhooks of KubeVirt, CDI and Longhorn, and Traefik's default certificate.
 - **The platform CA's intermediate more than 21 days ahead.** `mainbus up`
   renews it with 90 days left and `mainbus smoke` checks it. The check by
-  hand is in [the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ca/README.md).
+  hand is in [the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ca/README.md).
 - **A customer certificate that names a platform host.** `mainbus smoke`
   opens every platform host with only the platform CA trusted, and fails when
   Traefik serves another certificate.
@@ -335,7 +335,7 @@ KubeVirt (`VirtAPIDown`, `VirtHandlerDown`, `LowKVMNodesCount`,
 `VMCannotBeEvicted`, `GuestFilesystemAlmostOutOfSpace` and others) and a few
 for CDI (`CDIOperatorDown`, `CDINoDefaultStorageClass` and others). They
 exist only where the VM component is on
-([its README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vms/README.md)).
+([its README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/vms/README.md)).
 
 Each alert's `runbook_url` links its upstream runbook
 (`https://kubevirt.io/monitoring/runbooks/<alert>.html`).
@@ -374,7 +374,7 @@ rights do not allow such a change, so treat the alert as a security incident
 until it is explained.
 
 The blueprint
-[authentik-alerts.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/blueprints/authentik-alerts.yaml)
+[authentik-alerts.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/blueprints/authentik-alerts.yaml)
 sets it up:
 
 1. authentik records every create, update and delete made through its API or
@@ -411,7 +411,7 @@ group other than `customer-admins`, through the group's `add_user` or
 `remove_user` request, by a holder of the role `customer-admin` who is not a
 superuser. Read who was added or removed in authentik's Events. The rights
 are in
-[customer-groups.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/blueprints/customer-groups.yaml).
+[customer-groups.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/blueprints/customer-groups.yaml).
 
 Two ordinary actions raise it as well:
 
@@ -460,8 +460,8 @@ Repeat this check after an authentik upgrade.
 
 | Hop | Allowed by |
 |---|---|
-| Prometheus, authentik's worker and Grafana to Alertmanager, TCP 9093 | the ClusterNetworkPolicy `mainbus-alertmanager-ingress` ([policy.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/network/policy.yaml)) |
-| Alertmanager to the receiver | the NetworkPolicy `mainbus-alertmanager-egress` ([networkpolicy.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-alerts/networkpolicy.yaml)) |
+| Prometheus, authentik's worker and Grafana to Alertmanager, TCP 9093 | the ClusterNetworkPolicy `mainbus-alertmanager-ingress` ([policy.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/network/policy.yaml)) |
+| Alertmanager to the receiver | the NetworkPolicy `mainbus-alertmanager-egress` ([networkpolicy.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-alerts/networkpolicy.yaml)) |
 | Node to the receiver | no filter: the node firewall filters incoming traffic only ([Node firewall](node-firewall.md)), and a pod's traffic to an outside address leaves with the node's address |
 | Workstation (local environment) | ufw, if active, drops it: `scripts/prepare-workstation.sh` allows TCP 9095 in, on `virbr-mainbus` only |
 
@@ -588,7 +588,7 @@ Headlamp and the VPN refuse new sessions.
 3. For a crash loop after an upgrade, check the HelmRelease:
    `flux get hr -n mainbus-authentik`.
 4. To work meanwhile, use the break-glass logins that do not need authentik
-   ([authentik's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/README.md)).
+   ([authentik's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/authentik/README.md)).
 
 ### MainBusAuthentikDegraded
 
@@ -701,7 +701,7 @@ fire then: Forgejo reports healthy with a full disk.
    administration, or `GET /api/v1/admin/users/<owner>/quota`). The quota is
    per owner and soft: many owners together, or one with many organisations,
    can still fill the volume ([Forgejo's
-   README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/forgejo/README.md)).
+   README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/forgejo/README.md)).
 3. Before you grow the volume, check that Longhorn has room for the new size
    times `storage.replicas`, above the 15% it keeps free, and that the backup
    store has room for larger backups.
@@ -729,7 +729,7 @@ separate pods.
 
 1. Look at the pods: `kubectl -n mainbus-monitoring get pods,events`.
    - `OOMKilled`: the memory limit
-     ([sizing](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/README.md)).
+     ([sizing](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/README.md)).
    - Readiness failing: the probe asks the database through `/api/health`.
    - Pending: each pod needs a node of its own.
 2. Check the platform database. Both pods are unready together while it is
@@ -891,7 +891,7 @@ it authentik, Forgejo, Vaultwarden and the VPN.
 2. Otherwise look at the replication slots in the same output: a slot holds
    WAL for a replica that is behind or gone.
 3. For more room, raise `walStorage.size` in
-   [platform/db/cluster.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/cluster.yaml), through Git.
+   [platform/db/cluster.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/cluster.yaml), through Git.
    Longhorn expands the volume online.
 
 ### MainBusDatabaseNoPrimary
@@ -978,7 +978,7 @@ replica to fail over to. The alert is silent while a node is cordoned.
    `MainBusLonghornVolumeDegraded` or `MainBusLonghornVolumeFaulted`.
 3. If the instance cannot rejoin (a diverged timeline), CloudNativePG
    recreates it from the primary once its PVC is deleted. Read
-   [the platform database's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md) first.
+   [the platform database's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/README.md) first.
 
 ### MainBusDatabasePodStuckTerminating
 
@@ -1133,7 +1133,7 @@ serve its traffic.
 2. Check for a failed change of its values: `kubectl -n kube-system get
    helmchartconfig rke2-traefik`, the install Job (`kubectl -n kube-system get
    jobs | grep traefik`), and the last change to
-   [platform/traefik/helmchartconfig.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/traefik/helmchartconfig.yaml).
+   [platform/traefik/helmchartconfig.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/traefik/helmchartconfig.yaml).
 3. Check the nodes: `kubectl get nodes`, then
    [Node maintenance](maintenance.md).
 
@@ -1228,7 +1228,7 @@ days, whoever issued it. The alert is recorded in Grafana and not sent.
 - **A certificate of the customer's own Issuer:** cert-manager cannot renew
   it. The customer reads the Certificate's conditions in its namespace.
 - **A TLS Secret written by hand:** nothing renews it. The customer replaces
-  it ([customer namespaces README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/customer-namespaces/README.md)).
+  it ([customer namespaces README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/customer-namespaces/README.md)).
 - **A certificate of `mainbus-ca`:** the operator follows
   `MainBusPlatformCACustomerCertificateOverdue`, which fires first.
 - **`MainBusIngressCertificateExpiringSoon` fires at the same time:** the
@@ -1263,7 +1263,7 @@ task: cert-manager or the CA cannot sign it.
 2. Read cert-manager's logs and the issuer's Ready condition:
    `kubectl describe clusterissuer mainbus-ca`.
 3. If the platform's own Certificates fail too, the CA is the cause
-   ([the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ca/README.md)).
+   ([the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ca/README.md)).
 
 ### MainBusCustomerVolumeBackupTooOld
 
@@ -1406,7 +1406,7 @@ longest ranges come back short.
    not be there.
 3. Drop the series that should not be there, or grow the volume through Git,
    the claim first and the limit second
-   ([the metrics README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/README.md)).
+   ([the metrics README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-metrics/README.md)).
 
 ### MainBusLogsStoreWriteFailing
 
@@ -1458,7 +1458,7 @@ what it cannot push.
 
 Once writes succeed again, the waiting logs go out on their own and the alert
 clears. More about the store:
-[Loki's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-logs/README.md).
+[Loki's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-logs/README.md).
 
 ### MainBusLonghornVolumeDegraded
 
@@ -1498,7 +1498,7 @@ is down too.
    - Class `longhorn`: from its backup ([Backups and restore](backups.md)).
    - Class `longhorn-nobackup`: monitoring and the Mail Relay's queue are
      rebuilt empty; the platform database is restored from its own backup
-     ([its README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md)).
+     ([its README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/README.md)).
 
 ### MainBusLonghornDiskFillingUp
 
@@ -1532,7 +1532,7 @@ for a new component or hostname, does not exist yet, so that host has no TLS.
    `kubectl -n <namespace> describe certificate <name>`.
 2. Check that the issuer `mainbus-ca` is Ready (`kubectl get clusterissuer`)
    and that the platform CA's intermediate is valid
-   ([the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ca/README.md)).
+   ([the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ca/README.md)).
 3. Check cert-manager: `kubectl -n cert-manager get pods` and the controller's
    logs.
 
@@ -1588,14 +1588,14 @@ client, and the API server's sign-in through authentik with it.
    ```
 2. **The intermediate:** run `mainbus up -e <env>`, which renews it and
    re-issues every certificate of `mainbus-ca`
-   ([the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ca/README.md)).
+   ([the platform CA's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ca/README.md)).
 3. **The host's certificate:** follow `MainBusCertificateNotReady`.
 4. **The Secret holds a fresh certificate but Traefik serves an old one:**
    compare the Secret's `tls.crt` with step 1, then restart Traefik:
    `kubectl -n kube-system rollout restart ds rke2-traefik`.
 5. **The certificate is not the platform's:** a customer's Secret names the
    platform's host. See
-   [the customer namespaces README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/customer-namespaces/README.md).
+   [the customer namespaces README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/customer-namespaces/README.md).
 
 ### MainBusIngressCertificateExpiryImminent
 
@@ -1786,7 +1786,7 @@ time. Every database call of a sign-in waits, and fails after 30 seconds
 A full pool is often a symptom of a CPU at its limit, not the cause. Each
 Pooler pod has 10 server connections (`default_pool_size` and
 `max_db_connections` in
-[pooler-authentik.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/pooler-authentik.yaml)). A larger pool
+[pooler-authentik.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/pooler-authentik.yaml)). A larger pool
 alone moves the queue to the database.
 
 1. Find the limit in Grafana, dashboard "authentik under load", rows Pooler
@@ -1797,7 +1797,7 @@ alone moves the queue to the database.
    (Traefik's request rate to authentik).
 3. If you need more web workers, size the pool, `max_connections` and the
    role's limit together, in Git
-   ([the platform database's README](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md)).
+   ([the platform database's README](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/db/README.md)).
 
 `maxwait` on the dashboard can read 0 while clients wait: it counts only
 clients that have already sent a query. The alert cannot fire while

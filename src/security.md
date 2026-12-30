@@ -42,7 +42,7 @@ wg-portal, then see a node's address, not the client's. On Hetzner Cloud and
 AWS the provider's load balancer sends ports 80 and 443 to Traefik with the
 PROXY protocol, which Traefik trusts from the load balancer's address only,
 so applications see the client's address
-([the Traefik component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/traefik/README.md)).
+([the Traefik component](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/traefik/README.md)).
 
 ## Hosts
 
@@ -158,7 +158,7 @@ CA at every rebuild. To replace a root without constraints, see
 [What the operator keeps](operator-records.md#replacing-the-root-ca).
 
 **Who can read the key.**
-[platform/mainbus-ca/key-readers.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ca/key-readers.yaml)
+[platform/mainbus-ca/key-readers.yaml](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/mainbus-ca/key-readers.yaml)
 names every subject with a reason: cluster administrators, cert-manager and
 its cainjector, Flux's controllers, RKE2's chart install Jobs and a few
 more. `mainbus ca-key-readers -e <env>` compares a live cluster's RBAC with
@@ -214,7 +214,7 @@ it:
 
 - **Redaction.** The collector replaces credentials in log lines before they
   leave the node
-  ([the collector component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-collector/README.md)).
+  ([the collector component](https://github.com/hardstaq/mainbus/blob/v0.2.2/platform/monitoring-collector/README.md)).
 - **No deletes.** Loki's deletion API is off (`deletion_mode: disabled`), so
   nobody can erase the trail. Retention still applies.
 - **Query limits,** among them `max_query_length` and `max_query_range` of
@@ -285,4 +285,4 @@ These are settings, not a network rule: egress is open except for SMTP.
   process for an installation. Agree on them between operator and customer in
   the service contract. How to report a vulnerability in MainBus, and which
   versions receive fixes, is in
-  [SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.1/SECURITY.md).
+  [SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.2/SECURITY.md).
