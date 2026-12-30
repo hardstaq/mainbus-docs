@@ -346,13 +346,13 @@ the check that someone else can reach the UDP port of `vpn.endpoint`.
 Pass: the app shows a handshake. Without one, see "No handshake" in
 [section 2](#2-the-vpn-as-the-operator).
 
-On a Linux computer `wg-quick up <file>` needs the program `resolvconf` to
-apply the file's `DNS =` line. Where it is missing, wg-quick removes the
-interface again at once, with the message on the terminal only. Install
-`systemd-resolvconf`, or import the file into NetworkManager (`nmcli connection
-import type wireguard file <file>`) and set the routing domain as the
-[VPN portal](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/wg-portal/README.md)
-page describes.
+On a Linux computer never run a plain `wg-quick up <file>`: it sends every DNS
+query of that computer through the VPN. Import the file into NetworkManager, or
+add a line to it first, as in
+[The VPN on a Linux computer](customer-manual.md#the-vpn-on-a-linux-computer).
+wg-quick also needs the program `resolvconf` to apply the file's `DNS =` line.
+Where it is missing, wg-quick removes the interface again at once, with the
+message on the terminal only: install `systemd-resolvconf`.
 
 ### Trust the CA on that device
 

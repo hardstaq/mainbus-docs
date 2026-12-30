@@ -699,15 +699,55 @@ WireGuard apps, or a mail.
   rest of your traffic goes its usual way.
 - **DNS.** The peer names the VPN's own resolver, which answers your
   installation's names and passes every other name on. The WireGuard apps on
-  macOS, iOS and Android send every query to it while the tunnel is up. On
-  Linux, limit it to your domain with a routing domain (`~example.com`) in
-  NetworkManager or `resolvectl`.
+  macOS, iOS and Android send every query to it while the tunnel is up. If
+  the installation does not answer, turn the tunnel off to get your names
+  back. On Linux, limit it to your domain as shown
+  [below](#the-vpn-on-a-linux-computer).
 - **MTU 1280,** small enough for any path, a router with PPPoE included.
 - **Isolation.** From the tunnel only DNS and HTTPS (and HTTP for the
   redirect) reach the installation. Another person's device, or any other
   address, is not reachable, whatever the file says.
 - **Phones.** Set the tunnel to connect on demand or always, or the password
   manager's apps cannot sync.
+
+### The VPN on a Linux computer
+
+> **Never run a plain `wg-quick up` on the file as you received it.** It sends
+> every DNS query of your computer through the VPN, not only those for your
+> installation. While the installation does not answer, no name resolves at
+> all, on any site.
+
+**With NetworkManager** (recommended), import the file once and limit it to
+your domain. The connection has the file's name, without `.conf`:
+
+```sh
+nmcli connection import type wireguard file <name>.conf
+nmcli connection modify <name> ipv4.dns-search '~example.com'
+nmcli connection down <name>     # the import may have brought it up
+nmcli connection up <name>
+```
+
+**With wg-quick** and systemd-resolved, add this line to the file, under
+`[Interface]`, before the first `wg-quick up`. Write your own domain and keep
+the `DNS` line:
+
+```ini
+PostUp = resolvectl domain %i '~example.com'; resolvectl default-route %i false
+```
+
+Use that file on Linux only. The WireGuard apps for macOS, iOS and Android
+refuse a file with a `PostUp` line.
+
+**Check:** `resolvectl domain <name>` shows `~example.com` and no `~.`.
+
+**If your computer no longer resolves names,** bring the tunnel down:
+
+```sh
+sudo wg-quick down <file>
+```
+
+`sudo resolvectl revert <name>` also gives your names back and leaves the
+tunnel up, but the installation's names then no longer resolve through it.
 
 ## Network: what reaches what
 
