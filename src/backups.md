@@ -596,8 +596,10 @@ that backup: up to a day, unless `mainbus backup` ran just before.
   the new cluster started.
 - The old cluster must have written to the database after that time.
   Otherwise the recovery reaches the end of the archive first, PostgreSQL
-  stops, and `Cluster platform` never becomes Ready. Start again without a
-  target time ([Run it again after a failure](#run-it-again-after-a-failure)).
+  stops, and `Cluster platform` never becomes Ready. Start again with
+  `--target-time latest` or an earlier time
+  ([Run it again after a failure](#run-it-again-after-a-failure)). Without
+  the option it would take the same time again.
 - It waits up to 10 minutes for Longhorn to read every backup. It then warns
   about each one still not read, by name, because that one could be newer
   than the one it takes.
@@ -610,7 +612,8 @@ carries the MainBus release that made it:
 - The backup gateway records the release in the store when it starts, once
   per release: `releases/platform-<id>/<UTC time>-<release>.json`. `mainbus
   backup` writes the same record if it is missing.
-- Each Longhorn backup has the label `mainbus.hardstaq.com/release`.
+- Each Longhorn backup has the label `mainbus.hardstaq.com/release`. Only the
+  labels of the claims it restores count.
 
 Before it changes anything, `mainbus restore` compares the release the old
 cluster ran, at `--target-time` or at the end, with the release of the new
@@ -671,7 +674,8 @@ platform` it deletes and the uid of the one it applies.
 - It never applies the recovery over a `Cluster platform` that exists, and
   takes only the one the ConfigMap names for the restored database.
 - Without `--from`, it restores from the old server the ConfigMap names, and
-  without `--target-time` to the time it names.
+  without `--target-time` to the time it names. That time counts only for
+  that old server, not for another `--from`.
 - A customer claim waits up to 10 minutes for its namespace and the
   namespace's quota. If they do not come, the claim is named as not restored.
 - Step 1 is done once that Cluster exists and the Backup
