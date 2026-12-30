@@ -36,11 +36,45 @@ Each version is a GitHub Release of
 its tag. A tag with a suffix is marked as a pre-release. The release carries:
 
 - the version's changelog entry as its notes;
-- the release file, `releases/vX.Y.Z.yaml`.
+- the release file, `releases/vX.Y.Z.yaml`;
+- from v0.2.2 on, the `mainbus` CLI for Linux x86_64, one static file, with
+  its SHA-256 (`.sha256`) and its attestation (`.sigstore.json`).
 
-Build the `mainbus` CLI from the checkout of that release, with `bin/mainbus
-deps` and `bin/mainbus cli-install`
-([A new workstation](new-workstation.md)).
+The downloaded CLI alone is enough for `mainbus kubeconfig --domain`
+([Cluster access](cluster-access.md)). To operate an installation, build it
+from the checkout of that release, with `bin/mainbus deps` and `bin/mainbus
+cli-install` ([A new workstation](new-workstation.md)).
+
+### Check the downloaded CLI
+
+The attestation is GitHub's signed statement that the release workflow of
+`hardstaq/mainbus` built this very file at this tag. Check it with the
+[GitHub CLI](https://cli.github.com/); with the `.sigstore.json` file beside
+the binary, no GitHub account is needed:
+
+```sh
+V=v0.2.2
+F=mainbus-$V-linux-x86_64
+curl -fsSLO --remote-name-all https://github.com/hardstaq/mainbus/releases/download/$V/$F{,.sigstore.json}
+gh attestation verify $F --bundle $F.sigstore.json --repo hardstaq/mainbus \
+  --signer-workflow hardstaq/mainbus/.github/workflows/release.yml \
+  --source-ref refs/tags/$V
+install -m 755 $F ~/.local/bin/mainbus
+```
+
+Install it only if the check exits 0. The SHA-256 alone finds a damaged
+download, not a file somebody replaced together with it.
+
+The attestation says where the file was built, not that its source is right:
+that is what the signature on the tag is for. To rely on neither GitHub nor
+the download, build the tag yourself and compare. It needs docker, and the
+same commit gives the same file:
+
+```sh
+git clone --branch $V https://github.com/hardstaq/mainbus && cd mainbus
+scripts/cli-release.sh /tmp/mainbus-cli
+sha256sum /tmp/mainbus-cli/mainbus
+```
 
 ## Upgrade an environment
 

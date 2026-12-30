@@ -105,10 +105,11 @@ The sign-in and the file are the same either way.
 `auth.<domain>` and `ui.<domain>` are reached through the VPN while they are
 exposed on `vpn` only.
 
-**Hand the binary to a customer.** Build the CLI from the code (`cli/`,
-`cargo build --release`) and send `cli/target/release/mainbus`, a Linux binary
-linked against glibc. Send the API server's address and the fingerprint of its
-CA with it ([below](#give-the-customer-the-cluster-values)).
+**Hand the binary to a customer.** Send the link to the installation's release,
+which carries the CLI for Linux x86_64 from v0.2.2 on, and how to
+[check it](releasing.md#check-the-downloaded-cli). For an older release, build
+`scripts/cli-release.sh <directory>` from a v0.2.2 checkout. Send the API
+server's address and the fingerprint of its CA with it ([below](#give-the-customer-the-cluster-values)).
 
 ### Sign in
 
