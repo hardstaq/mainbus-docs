@@ -182,7 +182,7 @@ and 2 when the check could not start.
 | `backup-store`, `logs-store` on AWS | As the other AWS keys |
 | `backup-store`, `logs-store` on libvirt | The key sees its bucket. `SKIP` while the lab's own store does not run yet |
 | `alertmanager-discord` | The webhook exists |
-| `mail-relay-upstream` | The server offers STARTTLS with a trusted certificate, and accepts the login and `mail.from`. Some servers judge the sender only when a mail is sent, which this does not show |
+| `mail-relay-upstream` | The server offers STARTTLS with a trusted certificate, and accepts the login and `mail.from`. Some servers judge the sender only when a mail is sent, which this does not show. `SKIP` when the username or password has a character outside ASCII, which the check cannot send |
 
 It checks what the environment declares in `typed_secrets.yml` and
 `environment.yml`. A credential the environment needs and does not declare is
