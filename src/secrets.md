@@ -40,7 +40,7 @@ environment's key, which the cluster holds
   without logging it.
 - **Decryption is opt-in per Flux Kustomization:**
   `decryption: {provider: sops, secretRef: {name: sops-age}}`.
-  [The layouts README](https://github.com/hardstaq/mainbus/blob/v0.2.0/layouts/README.md)
+  [The layouts README](https://github.com/hardstaq/mainbus/blob/v0.2.1/layouts/README.md)
   has an example and the namespace ordering rule.
 
 ### The tools
@@ -172,7 +172,7 @@ Use `stringData` for plain values. The Secret's name is the file name without
 `.sops.yaml`.
 
 Then add a Flux Kustomization with `decryption` for the directory, as in
-[the layouts README](https://github.com/hardstaq/mainbus/blob/v0.2.0/layouts/README.md).
+[the layouts README](https://github.com/hardstaq/mainbus/blob/v0.2.1/layouts/README.md).
 
 Both commands (`scripts/secret.py`) protect the plaintext:
 
@@ -321,7 +321,7 @@ An entry with `copy:` is the same value again in another namespace. Every key
 of the entry but literals copies, from one Secret that is no copy itself. An
 example is `logs-store`, the backup store's key for Loki in the local
 environment
-([the logs component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/monitoring-logs/README.md)).
+([the logs component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-logs/README.md)).
 
 - **Neither exists:** the copy is generated with its source.
 - **The source exists, or is typed in** (`typed_secrets.yml`): the run
@@ -380,7 +380,7 @@ The key also protects:
   ([Backups and restore](backups.md)). Without the age key no backup can be
   read.
 - **The root CA's key,** `mainbus-ca.key.age`
-  ([the platform CA component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/mainbus-ca/README.md)).
+  ([the platform CA component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ca/README.md)).
   Back that file and `mainbus-ca.crt` up together with `age.key`.
 
 **To restore it,** copy it back to the path `bin/mainbus locate <env> --field

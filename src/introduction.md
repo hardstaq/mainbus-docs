@@ -7,7 +7,7 @@ It brings Git hosting and CI, single sign-on, a password manager,
 monitoring and alerting, backups, a VPN and virtual machines as one
 installation. Every installation is dedicated to one company, with its own
 cluster, its own repository and its own keys. These pages describe release
-[v0.2.0](https://github.com/hardstaq/mainbus/tree/v0.2.0).
+[v0.2.1](https://github.com/hardstaq/mainbus/tree/v0.2.1).
 
 ## Choose a starting point
 
@@ -33,7 +33,7 @@ cluster, its own repository and its own keys. These pages describe release
 
 Send questions about these pages and corrections to [hardstaq/mainbus-docs](https://github.com/hardstaq/mainbus-docs).
 Report issues with the platform in [hardstaq/mainbus](https://github.com/hardstaq/mainbus).
-Report a security vulnerability in private, never in a public issue: see [SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.0/SECURITY.md).
+Report a security vulnerability in private, never in a public issue: see [SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.1/SECURITY.md).
 
 ## Licence
 

@@ -73,7 +73,7 @@ networks the provider's load balancer or floating address takes that role
 
 **Traefik.** RKE2's bundled chart, configured by a `HelmChartConfig` and not
 installed by Flux. `allowCrossNamespace` and ExternalName Services are off
-([the Traefik component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/traefik/README.md)).
+([the Traefik component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/traefik/README.md)).
 Its entrypoints:
 
 | Entrypoint | Port | Use |
@@ -144,7 +144,7 @@ Enterprise edition). It has explicit LTS releases, and Actions with OIDC
 tokens, schedules and ephemeral runners.
 
 How it is set up
-([the Forgejo component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/forgejo/README.md)):
+([the Forgejo component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/forgejo/README.md)):
 
 - **Data.** Forgejo runs rootless. Its database is on the platform database;
   repositories, packages and LFS are on the Longhorn volume `forgejo-data`,
@@ -177,7 +177,7 @@ How it is set up
 - **Open-source base:** Forgejo Actions, its jobs on runners in
   `mainbus-ci`: Forgejo Runner (ephemeral, one job per pod), rootless
   BuildKit for images, and MainBus's own spawner
-  ([the CI runners component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/ci-runners/README.md)).
+  ([the CI runners component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/ci-runners/README.md)).
 
 ## Registry
 
@@ -197,7 +197,7 @@ local volumes only, a lost node is lost data. The V2 engine (SPDK) is not
 used: it dedicates CPU cores and needs hugepages.
 
 Limits
-([the Longhorn component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/longhorn/README.md)):
+([the Longhorn component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/longhorn/README.md)):
 
 - **Network policies.** `networkPolicies.enabled` is off. The chart's policies
   for Longhorn's internal traffic are on: they admit the manager's API port
@@ -237,7 +237,7 @@ Kubernetes would be several services (Patroni, its etcd, HAProxy or a
 floating address, pgBackRest) on extra machines outside GitOps.
 
 How it is set up
-([the database component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/db/README.md)):
+([the database component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md)):
 
 - Three instances with required anti-affinity (one per node), automatic
   failover and a switchover on updates.
@@ -410,7 +410,7 @@ operators bring their own ServiceMonitors and upstream alerts
 ([Alerts](alerts.md)).
 
 Limits
-([the VM component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/vms/README.md)):
+([the VM component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vms/README.md)):
 
 - VM disks are not in the nightly backup (`longhorn-migratable` joins no
   backup group). Back up the data inside the VM.
@@ -462,7 +462,7 @@ Limits:
   pinned crates.
 
 The MainBus UI
-([the component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/mainbus-ui/README.md)):
+([the component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mainbus-ui/README.md)):
 
 - signs people in through authentik (OIDC authorization code with PKCE, a
   confidential client);
@@ -503,6 +503,6 @@ A MutatingAdmissionPolicy gives every customer pod the PriorityClass
 refused, so under pressure a platform pod wins. Only the operator deletes a
 namespace, by hand.
 
-See [the customer namespaces component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/customer-namespaces/README.md)
+See [the customer namespaces component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/customer-namespaces/README.md)
 for the details and the [Customer manual](customer-manual.md#your-namespaces)
 for the customer's view.

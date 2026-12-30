@@ -12,7 +12,7 @@ upgrades them as one. The company can take the platform over or leave it.
 
 Software runs in containers on Kubernetes and in virtual machines on the
 same cluster. Virtual machines use KubeVirt, are optional per environment
-([the VM component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/vms/README.md))
+([the VM component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vms/README.md))
 and need hardware virtualisation on the nodes. On a cloud provider without
 nested virtualisation, run them as the provider's own servers in the
 customer's account.

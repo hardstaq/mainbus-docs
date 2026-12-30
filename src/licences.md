@@ -10,7 +10,7 @@ what each one asks when an installation changes hands.
   (AGPL-3.0), with no additional permissions or terms under its section 7.
   Copyright (c) 2026 Virgil-Cristian Todea (Hardstaq). The full text is the
   repository's
-  [LICENSE](https://github.com/hardstaq/mainbus/blob/v0.2.0/LICENSE).
+  [LICENSE](https://github.com/hardstaq/mainbus/blob/v0.2.1/LICENSE).
 - **Contributions** to the code are accepted under a contributor licence
   agreement ([CLA](https://github.com/hardstaq/cla)); the code repository's
   contributing guide says how.
@@ -37,7 +37,7 @@ combining with the other.
 
 ## Licences of the components
 
-The tables below cover release v0.2.0: every component that runs in a
+The tables below cover release v0.2.1: every component that runs in a
 customer installation or is delivered to one, and what its licence asks of
 MainBus. They list each program's own licence. The packages and libraries
 inside third-party images, base layers included, carry their own licences,
@@ -48,7 +48,7 @@ This page is technical information, not legal advice.
 
 ## Summary
 
-- **Commercial use.** Every component in v0.2.0 permits commercial use the
+- **Commercial use.** Every component in v0.2.1 permits commercial use the
   way MainBus uses it: unmodified upstream images and charts, configured by
   Helm values, manifests and API calls.
 - **MainBus's own code.** No dependency forces a licence on it. The Rust

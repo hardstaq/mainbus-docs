@@ -5,7 +5,7 @@ integrated open-source platform on Kubernetes, provisioned and operated as
 code. Published at <https://docs.hardstaq.com/mainbus/>.
 
 The pages describe the code at the release tag
-[v0.2.0](https://github.com/hardstaq/mainbus/tree/v0.2.0): every link into
+[v0.2.1](https://github.com/hardstaq/mainbus/tree/v0.2.1): every link into
 the code is an absolute URL at that tag, and the checks below can compare
 the pages with a checkout of the code.
 

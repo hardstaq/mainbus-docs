@@ -42,9 +42,9 @@ with the preflight (workstation, environment, not stopped, the kubeconfig,
 the cluster answering), and stops the whole run at the first failure.
 
 The playbook is
-[ansible/playbooks/drill.yml](https://github.com/hardstaq/mainbus/blob/v0.2.0/ansible/playbooks/drill.yml),
+[ansible/playbooks/drill.yml](https://github.com/hardstaq/mainbus/blob/v0.2.1/ansible/playbooks/drill.yml),
 the role
-[ansible/roles/release_drill](https://github.com/hardstaq/mainbus/tree/v0.2.0/ansible/roles/release_drill).
+[ansible/roles/release_drill](https://github.com/hardstaq/mainbus/tree/v0.2.1/ansible/roles/release_drill).
 
 ### How a drill ends
 

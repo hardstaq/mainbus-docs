@@ -27,7 +27,7 @@ Stage `prod` runs only the exact tag of a certified release
 
 Security fixes are released for the latest minor release line only, in a new
 patch release
-([SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.0/SECURITY.md)).
+([SECURITY.md](https://github.com/hardstaq/mainbus/blob/v0.2.1/SECURITY.md)).
 
 ## What a release contains
 
@@ -59,7 +59,7 @@ deps` and `bin/mainbus cli-install`
    ([Environments](environments.md)), then `mainbus smoke -e <env>`.
 7. If the release has a new Longhorn, wait until every volume is on the new
    engine
-   ([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/longhorn/README.md),
+   ([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/longhorn/README.md),
    "The upgrade, step by step").
 8. If the release has a new RKE2, run `mainbus maintain -e <env>`: `mainbus up`
    does not upgrade an installed RKE2.
@@ -116,7 +116,7 @@ the tag.
 
 ## The changelog
 
-[CHANGELOG.md](https://github.com/hardstaq/mainbus/blob/v0.2.0/CHANGELOG.md)
+[CHANGELOG.md](https://github.com/hardstaq/mainbus/blob/v0.2.1/CHANGELOG.md)
 records what each version adds, changes and fixes. Every tag has its own entry,
 pre-releases included. An entry uses the sections of Keep a Changelog (Added,
 Changed, Deprecated, Removed, Fixed, Security), then "Upgrade notes" for what

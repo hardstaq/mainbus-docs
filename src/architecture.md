@@ -82,7 +82,7 @@ Every platform tool is behind the mandatory VPN. The path of a request:
   separate from the cluster's CoreDNS that every pod depends on. It also
   forwards names outside the platform, because the WireGuard apps on macOS,
   iOS and Android send every query to the tunnel's DNS server
-  ([the vpn-dns component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/vpn-dns/README.md)).
+  ([the vpn-dns component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vpn-dns/README.md)).
   Every address derives from `network.service_cidr` and `vpn.peer_cidr`.
 - **Who reaches the `vpn` entrypoint:** wg-portal (every VPN client, as its
   pod), authentik's in-cluster OIDC clients, customer namespaces (for OIDC,

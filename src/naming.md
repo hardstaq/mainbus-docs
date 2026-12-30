@@ -92,7 +92,7 @@ of receiving the backups, and the preflight names it
 
 Loki's bucket, `logs.bucket`, is named `mainbus<env>logs`: the backup
 bucket's name with `logs` after it, 3 to 63 lowercase letters and digits
-([the logs component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/monitoring-logs/README.md)).
+([the logs component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-logs/README.md)).
 
 | Environment | Logs bucket |
 |---|---|
@@ -218,7 +218,7 @@ Flux's own) keep their upstream names.
 | `mainbus-alertmanager-ingress`, `mainbus-prometheus-ingress`, `mainbus-loki-ingress` | ClusterNetworkPolicy | named callers only for the monitoring stack's APIs |
 | `mainbus-alertmanager-egress` | NetworkPolicy | where Alertmanager may send |
 | `mainbus-traefik-ingress` | NetworkPolicy | who reaches Traefik's `vpn` entrypoint |
-| `mainbus-datasource-filter` | NetworkPolicy | the data source filter: the nginx in front of Loki and Prometheus that Grafana's traffic goes through ([the metrics component](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/monitoring-metrics/README.md)) |
+| `mainbus-datasource-filter` | NetworkPolicy | the data source filter: the nginx in front of Loki and Prometheus that Grafana's traffic goes through ([the metrics component](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/README.md)) |
 | `mainbus-mail-relay-isolation`, `mainbus-wg-portal-isolation`, `mainbus-vpn-dns-isolation`, `mainbus-vpn-leavers-isolation`, `mainbus-ui-isolation` | NetworkPolicy | each component's own ingress and egress |
 | `mainbus-ci-default-deny`, `mainbus-ci-dns-and-traefik`, `mainbus-ci-job`, `mainbus-ci-cache`, `mainbus-ci-spawner` | NetworkPolicy | isolates CI runner jobs, the cache server and the spawner in `mainbus-ci` |
 | `mainbus-flux-operator-metrics` | NetworkPolicy | the Flux Operator's metrics port |

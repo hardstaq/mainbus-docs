@@ -59,7 +59,7 @@ within a quota (CPU, memory, storage) that the operator sets with you.
 
 Your applications are reached through Ingresses. The platform refuses a
 Service of type LoadBalancer or NodePort, and one that sets `externalIPs`. The
-[customer namespaces reference](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/customer-namespaces/README.md)
+[customer namespaces reference](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/customer-namespaces/README.md)
 lists everything the platform refuses, and why.
 
 ### Priority under pressure
@@ -520,7 +520,7 @@ time.
   sign-on is turned on. The old sign-in stops, and each account is linked to
   its authentik user at the first single sign-on, in a short window the
   operator opens. Vaults and master passwords do not change. See the
-  [password manager reference](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/vaultwarden/README.md).
+  [password manager reference](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vaultwarden/README.md).
 
 ## Dashboards: as code only
 
@@ -846,7 +846,7 @@ your own. Try a new issuer on a name that is not in use, before you move an
 application to it.
 
 Recipes, and what is refused, are in the
-[customer namespaces reference](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/customer-namespaces/README.md#your-own-certificates).
+[customer namespaces reference](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/customer-namespaces/README.md#your-own-certificates).
 
 ## GitOps with Flux in your namespaces
 

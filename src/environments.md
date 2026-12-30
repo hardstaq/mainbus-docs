@@ -19,7 +19,7 @@ Everything that differs between environments is written once, in that file. Ever
 | `environments/<env>/inventory/group_vars/hypervisor/typed_secrets.yml` | The secrets the operator types in: file, name, namespace and keys, never their values ([Adding a secret](secrets.md#adding-a-secret)) | When a component needs one |
 | `.sops.yaml`, the rule for `^clusters/<env>/` | Which age key encrypts the environment's secrets. `mainbus secrets-init` writes the recipient | Once, to add the rule |
 | `environments/<env>/.secrets/` | Keys and state on the workstation: SSH key, Flux deploy key, Flux code key, age key, kubeconfig, RKE2 token. Ignored by Git. Back up `age.key` ([What the operator keeps](operator-records.md)) | No, generated |
-| `clusters/<env>/` | What Flux applies: `platform.yaml` (the code's source and the provider's [layout](https://github.com/hardstaq/mainbus/blob/v0.2.0/layouts/README.md)) and `secrets/` with the encrypted Secrets | Only to choose the layout's Components |
+| `clusters/<env>/` | What Flux applies: `platform.yaml` (the code's source and the provider's [layout](https://github.com/hardstaq/mainbus/blob/v0.2.1/layouts/README.md)) and `secrets/` with the encrypted Secrets | Only to choose the layout's Components |
 
 The paths are relative to the environment's **data root**, its [environment repository](#environment-repositories). The code repository holds no environment. `bin/mainbus locate <env>` prints where each path is.
 
@@ -207,7 +207,7 @@ Every backup goes to this store, outside the cluster, through the encrypting gat
 
 ### The `customer_namespaces` section
 
-The size of a customer namespace `c-<name>` ([Customer namespaces](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/customer-namespaces/README.md)). Required. Kubernetes quantities, written as strings.
+The size of a customer namespace `c-<name>` ([Customer namespaces](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/customer-namespaces/README.md)). Required. Kubernetes quantities, written as strings.
 
 | Key | What | Example |
 |---|---|---|
@@ -219,7 +219,7 @@ The size of a customer namespace `c-<name>` ([Customer namespaces](https://githu
 
 ### The `ci_runners` section
 
-The [CI runners](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/ci-runners/README.md). Optional.
+The [CI runners](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/ci-runners/README.md). Optional.
 
 | Key | What | Default |
 |---|---|---|
@@ -236,7 +236,7 @@ The preflight refuses another key in the section and a `jobs` that is not a whol
 
 ### The `metrics` section
 
-How long Prometheus keeps the platform's metrics, and its volume ([Metrics](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/monitoring-metrics/README.md), "Retention"). Required.
+How long Prometheus keeps the platform's metrics, and its volume ([Metrics](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-metrics/README.md), "Retention"). Required.
 
 | Key | What | Example |
 |---|---|---|
@@ -253,7 +253,7 @@ Size the volume from what the installation, or its `pre`, ingests. The README ha
 
 ### The `forgejo` section
 
-The limits of [Forgejo](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/forgejo/README.md) ("Limits"): what one owner, a user or an organisation, may keep, and the volume they share. Required. Whole numbers.
+The limits of [Forgejo](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/forgejo/README.md) ("Limits"): what one owner, a user or an organisation, may keep, and the volume they share. Required. Whole numbers.
 
 | Key | What | Example |
 |---|---|---|
@@ -265,7 +265,7 @@ Set the values for production from the customer's plan. `mainbus check`, the pre
 
 ### The `logs` section
 
-How long Loki keeps the platform's logs, its volume and its bucket ([Loki](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/monitoring-logs/README.md)). Required.
+How long Loki keeps the platform's logs, its volume and its bucket ([Loki](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-logs/README.md)). Required.
 
 | Key | What | Example |
 |---|---|---|
@@ -285,7 +285,7 @@ Loki writes to the bucket directly, not through the backup gateway, so the gatew
 
 ### The `db` section
 
-The size per instance of the [platform database](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/db/README.md) ("Sizing"). Required. Whole numbers.
+The size per instance of the [platform database](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md) ("Sizing"). Required. Whole numbers.
 
 | Key | What | Example |
 |---|---|---|
@@ -311,15 +311,15 @@ Optional.
 |---|---|---|
 | `authentik.web_workers` | The web worker processes in each `authentik-server` pod, a whole number of at least 1. Each uses one core at most, so 2 give a pod about 2 cores | `2` |
 
-A password sign-in costs about 0.7 CPU seconds in the server and about 1.9 across the stack ([authentik](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/authentik/README.md), "What a sign-in costs").
+A password sign-in costs about 0.7 CPU seconds in the server and about 1.9 across the stack ([authentik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/authentik/README.md), "What a sign-in costs").
 
-Each worker holds direct connections to the platform database, and 2 is the most its connection budget allows, so the key can only lower the number ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/db/README.md), "How many web workers fit"). The preflight, the `flux` role and `mainbus check` refuse a higher value. A change restarts the server pods, one after the other, at the next `mainbus up`.
+Each worker holds direct connections to the platform database, and 2 is the most its connection budget allows, so the key can only lower the number ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md), "How many web workers fit"). The preflight, the `flux` role and `mainbus check` refuse a higher value. A change restarts the server pods, one after the other, at the next `mainbus up`.
 
 ### The `sizing` section
 
 What this environment's workloads request and may use, where it differs from the defaults. Optional.
 
-Every CPU request, memory request and memory limit in `platform/` has a default. [Sizing](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/sizing.md) lists every key with its default. Write only the values you change, never one equal to its default.
+Every CPU request, memory request and memory limit in `platform/` has a default. [Sizing](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/sizing.md) lists every key with its default. Write only the values you change, never one equal to its default.
 
 ```yaml
 mainbus_env:
@@ -493,7 +493,7 @@ How long each backup is kept ([Backups and restore](backups.md)). Required. Whol
 
 ### The `mail` section
 
-Every component sends its mail to the Mail Relay in the cluster, which submits it to the environment's upstream provider. This section names the upstream and the sender. The upstream's credential is the Secret `mail-relay-upstream`, typed in by the operator ([Mail Relay](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/mail-relay/README.md)).
+Every component sends its mail to the Mail Relay in the cluster, which submits it to the environment's upstream provider. This section names the upstream and the sender. The upstream's credential is the Secret `mail-relay-upstream`, typed in by the operator ([Mail Relay](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/mail-relay/README.md)).
 
 | Key | What | Example |
 |---|---|---|
@@ -510,7 +510,7 @@ For a customer, name the customer's own mail provider or a transactional provide
 
 ### The `exposure` section
 
-Whether each web component is reachable only through the VPN, or from the internet too ([Traefik](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/traefik/README.md), "Exposure"). One key per component with an Ingress; `mainbus check` fails if one is missing or extra.
+Whether each web component is reachable only through the VPN, or from the internet too ([Traefik](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/traefik/README.md), "Exposure"). One key per component with an Ingress; `mainbus check` fails if one is missing or extra.
 
 | Key | Component | Example |
 |---|---|---|
@@ -668,7 +668,7 @@ These values are derived from the provider, in `ansible/inventory/group_vars/all
 
 ### The VM component
 
-[Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/vms/README.md) (KubeVirt and CDI) are optional per environment. They need nested virtualisation on the nodes, which Hetzner Cloud and AWS nodes do not offer, so the component runs on libvirt.
+[Virtual machines](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/vms/README.md) (KubeVirt and CDI) are optional per environment. They need nested virtualisation on the nodes, which Hetzner Cloud and AWS nodes do not offer, so the component runs on libvirt.
 
 The `virtualization` section of `environment.yml` selects it, and `clusters/<env>/platform.yaml` then lists `components: [../components/vms]`. `mainbus check` refuses an environment where only one of the two is present.
 
@@ -853,7 +853,7 @@ Flux reads two Git repositories in every environment:
 - **`flux-system`**, the environment repository (`flux_sync.url`), at a branch (`flux_sync.ref`), path `clusters/<env>`. It is read with the deploy key `flux-deploy-key` (Secret `flux-system`, titled `mainbus-<env>-flux` on the repository).
 - **`mainbus`**, the code (`code.url`) at `code.ref`, only `platform/` and `layouts/`. It is read with the deploy key `flux-code-key` (Secret `mainbus-code`, titled `mainbus-<env>-code`).
 
-`clusters/<env>/platform.yaml` in the environment repository connects them. It declares the GitRepository `mainbus` and the Kustomization `platform`, which applies `./layouts/<provider>` of the code. It is copied from `examples/clusters/<sample>/platform.yaml` and names no value of the environment. The Kustomization has `prune: true` and `deletionPolicy: Orphan`, so removing `platform.yaml` never deletes the platform ([layouts](https://github.com/hardstaq/mainbus/blob/v0.2.0/layouts/README.md)).
+`clusters/<env>/platform.yaml` in the environment repository connects them. It declares the GitRepository `mainbus` and the Kustomization `platform`, which applies `./layouts/<provider>` of the code. It is copied from `examples/clusters/<sample>/platform.yaml` and names no value of the environment. The Kustomization has `prune: true` and `deletionPolicy: Orphan`, so removing `platform.yaml` never deletes the platform ([layouts](https://github.com/hardstaq/mainbus/blob/v0.2.1/layouts/README.md)).
 
 **Upgrades.** The code's ref comes from the ConfigMap, which only `mainbus up` publishes. A merge to the environment repository therefore never moves the code ahead of RKE2, the images or the tools. An upgrade is one reviewed commit to `code.ref`, applied by `mainbus up`.
 
@@ -883,7 +883,7 @@ The ref judged is the one the run uses: `code.ref`, or `MAINBUS_CODE_REF`. The c
 
 ## Creating an environment repository
 
-Create the repository from the code's `examples/` ([examples/README.md](https://github.com/hardstaq/mainbus/blob/v0.2.0/examples/README.md)). For a customer, follow [Onboarding a customer](onboarding.md) too, which adds what only a customer needs.
+Create the repository from the code's `examples/` ([examples/README.md](https://github.com/hardstaq/mainbus/blob/v0.2.1/examples/README.md)). For a customer, follow [Onboarding a customer](onboarding.md) too, which adds what only a customer needs.
 
 Run everything from the code checkout, `~/src/mainbus`, with the new repository next to it. Choose the names first: the repository is `mainbus-env-<name>`, one per customer, and each environment's name follows [the rules above](#what-an-environment-is), for example `acme-pre` and `acme-prod`. `bin/mainbus envs` lists the names in use.
 

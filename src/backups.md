@@ -43,7 +43,7 @@ Object Lock.
 
 Longhorn backs up every volume of the default class `longhorn`, and none of
 the class `longhorn-nobackup`
-([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/longhorn/README.md)).
+([Longhorn](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/longhorn/README.md)).
 
 These are not backed up:
 
@@ -150,7 +150,7 @@ them. The Flux Kustomization `backup-secrets` applies them.
 Loki's key, `mainbus-monitoring/logs-store`, is separate: it lives in
 `clusters/<env>/secrets/monitoring/logs-store.sops.yaml`, applied by
 `monitoring-secrets`
-([Logs](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/monitoring-logs/README.md)).
+([Logs](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/monitoring-logs/README.md)).
 On Hetzner Cloud it is the cluster project's key, typed in, and must not
 reach the backup bucket. In the local environment it is a copy of
 `backup-store`, which `mainbus secret-set` of `backup-store` rewrites.
@@ -225,7 +225,7 @@ with Object Lock enabled. A key that may not read the lock, or a store that
 fails to answer, is refused as such, never as a missing lock.
 
 **The daily check** is read only and uses the backup store's own key
-([Backup gateway](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/backup/README.md)):
+([Backup gateway](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/backup/README.md)):
 
 - It reads the bucket's Object Lock configuration. It fails when the lock is
   missing, its default mode is not `COMPLIANCE`, or it keeps fewer than 14
@@ -684,7 +684,7 @@ whose newest base backup is of an empty database.
 > backup` is not Ready or `gw lsd gateway:db` does not list the old server
 > name. Flux does not order this for you: `db` does not depend on `backup`,
 > so that an outage of the backup target does not hold GitOps
-> ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.0/platform/db/README.md)).
+> ([Platform database](https://github.com/hardstaq/mainbus/blob/v0.2.1/platform/db/README.md)).
 
 `db-backup` stays as it is during the restore. Its ScheduledBackup took its
 immediate backup when the cluster started, which is why step 1 ends with a
