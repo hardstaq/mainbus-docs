@@ -890,9 +890,10 @@ journalctl -u mainbus-vpn-address
 cat /run/mainbus-vpn-address.prom
 ```
 
-Two alerts watch the address:
-[MainBusVPNAddressReconcileFailing](alerts.md#mainbusvpnaddressreconcilefailing)
-and [MainBusVPNAddressUnheld](alerts.md#mainbusvpnaddressunheld).
+Three alerts watch the address:
+[MainBusVPNAddressReconcileFailing](alerts.md#mainbusvpnaddressreconcilefailing),
+[MainBusVPNAddressUnheld](alerts.md#mainbusvpnaddressunheld) and
+[MainBusVPNAddressServerNotReady](alerts.md#mainbusvpnaddressservernotready).
 
 ## mainbus down and mainbus purge
 

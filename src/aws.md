@@ -614,7 +614,8 @@ The nodes use the temporary credentials of their instance profile. No key
 file is on a node.
 
 `mainbus maintain` stops keepalived before it drains a node, so the address
-moves first.
+moves first. At the end of the node's turn it checks that the node can take
+the address again.
 
 To see the state on a node:
 

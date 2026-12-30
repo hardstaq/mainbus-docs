@@ -77,9 +77,11 @@ the firewall is current. Then, for each node:
 9. **Waits for Longhorn** until no volume is degraded, up to 30 minutes
    (`node_maintenance_longhorn_timeout`). The replicas of this node are
    rebuilt before the next node goes down.
+10. **On Hetzner Cloud and AWS, checks that the node can take the VPN address
+    again**: keepalived must be MASTER or BACKUP within 120 s.
 
-The first failure stops the whole run. The node it failed on stays
-cordoned, and no other node is touched. See
+The first failure stops the whole run, and no other node is touched. The node
+it failed on stays cordoned, unless it failed in step 9 or 10. See
 [When a run stopped](#when-a-run-stopped).
 
 The playbook is `ansible/playbooks/50-maintain.yml`, with the role
@@ -116,7 +118,10 @@ does not cut every VPN user off:
    report in the message.
 
 At the end of the node's turn keepalived runs again. The address does not move
-back. The run needs no Hetzner token. On AWS the same steps move the VPN's
+back. The run waits up to `node_maintenance_vpn_address_timeout` until
+keepalived is MASTER or BACKUP, and stops when it is not
+([When a run stopped](#when-a-run-stopped)): the next node would leave one
+server less to take the address. The run needs no Hetzner token. On AWS the same steps move the VPN's
 Elastic IP.
 
 > **Note:** Before v0.2.1, `maintain` could stop at step 3 on the last server
@@ -334,7 +339,8 @@ until you run it:
 
 ## When a run stopped
 
-Find the node from the failed task; it is cordoned. Look before you act:
+Find the node from the failed task. It is cordoned, unless the run failed in
+the last steps of its turn. Look before you act:
 
 ```sh
 kubectl get nodes
@@ -361,6 +367,15 @@ drain began leaves it stopped, so the node cannot take the VPN address:
 ssh root@<node> systemctl start keepalived
 ssh root@<node> cat /run/mainbus/vrrp-state   # BACKUP once its etcd member is healthy
 ```
+
+**Hetzner Cloud and AWS: "is back in service but cannot take the VPN".** The
+node is updated and uncordoned, but its keepalived is in FAULT, has reported
+no state or does not run. The VPN works while another server holds the
+address. Read the reason with `journalctl -b -u keepalived`, then run
+`mainbus up -e <env>`, which repairs keepalived's scripts and starts it. When
+`/run/mainbus/vrrp-state` says MASTER or BACKUP, run `mainbus maintain` again.
+[MainBusVPNAddressServerNotReady](alerts.md#mainbusvpnaddressservernotready)
+has each cause.
 
 **`storage.replicas: 1`: let Longhorn use the node again.** With one replica
 per volume, the run asks Longhorn to move the node's replicas away before the
