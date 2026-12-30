@@ -622,7 +622,7 @@ cluster:
 | The backup is of | What it does |
 |---|---|
 | the same release | Goes on |
-| an older release | Refuses. The safe way is to bring the new cluster up at the backup's release, restore there, then [upgrade](releasing.md#upgrade-an-environment). With `--upgrade-from vX.Y.Z` it goes on, and the applications migrate the data when they start. That needs a release file that records the upgrade from `vX.Y.Z` as tested; a draft release only warns |
+| an older release | Refuses. The safe way is to run `mainbus down`, bring the cluster up at the backup's release, restore there, then [upgrade](releasing.md#upgrade-an-environment). With `--upgrade-from vX.Y.Z` it goes on, and the applications migrate the data when they start. That needs a release file that records the upgrade from `vX.Y.Z` as tested; a draft release only warns |
 | a newer release | Always refuses. Bring the cluster up at that release, or restore to a time before its upgrade |
 | an unknown release: no record | Refuses until you say which it was |
 
