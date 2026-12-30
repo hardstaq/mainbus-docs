@@ -295,7 +295,10 @@ environment's name has at most 12.
 
 ### Without NetworkManager
 
-Use wg-quick with systemd-resolved, one tunnel at a time:
+Use wg-quick with systemd-resolved, one tunnel at a time. Run the two
+`resolvectl` lines every time: without them the workstation sends every DNS
+query through the tunnel, and resolves nothing while the environment is down.
+`sudo wg-quick down "$CONF"` recovers.
 
 ```sh
 ENV=local
