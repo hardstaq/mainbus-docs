@@ -119,6 +119,12 @@ At the end of the node's turn keepalived runs again. The address does not move
 back. The run needs no Hetzner token. On AWS the same steps move the VPN's
 Elastic IP.
 
+> **Note:** On v0.2.0, `maintain` could stop at step 3 on the last server
+> after it had updated the others. An OS update with a new SELinux policy left
+> each updated server unable to take the address. The VPN keeps working, but
+> without a server to take over. Move to v0.2.1 or later: `mainbus up` repairs
+> the servers, then run `mainbus maintain` again.
+
 ## Upgrade RKE2 {#how-an-rke2-upgrade-flows}
 
 The RKE2 version belongs to the release file. `mainbus up` only installs RKE2;
