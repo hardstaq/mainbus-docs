@@ -161,7 +161,7 @@ own work.
 
 ### On the operator side, not delivered
 
-Ansible (ansible-core 2.22.1 and five collections, all GPL-3.0-or-later), its
+Ansible (ansible-core 2.22.1 and six collections, all GPL-3.0-or-later), its
 Python dependencies, ansible-lint, yamllint, sops, age, kubectl, Helm,
 BuildKit, libvirt and QEMU run on the operator's workstation. They are not
 conveyed to a customer, so they carry no distribution duty.

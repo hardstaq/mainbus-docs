@@ -141,7 +141,8 @@ Version bumps are reviewed once a month, one group per ecosystem:
   file's Rust.
 
 Flux, the Helm charts, the vendored manifests, `requirements.yml` (Ansible
-collections) and `releases/*.yaml` are updated by hand. A version is edited in
+collections, each at a commit of its Git repository) and `releases/*.yaml` are
+updated by hand. A version is edited in
 the release file alone: `mainbus pins` then writes it to every manifest and
 build file that repeats it, and `mainbus pins --check` names the places that
 differ. Every update reaches an
