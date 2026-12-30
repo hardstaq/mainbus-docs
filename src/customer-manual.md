@@ -717,8 +717,20 @@ WireGuard apps, or a mail.
 > installation. While the installation does not answer, no name resolves at
 > all, on any site.
 
+Before you start:
+
+- **Check that the computer uses systemd-resolved.** `resolvectl status` must
+  show `resolv.conf mode: stub` (or `static`). Both ways below need it.
+  Without it, every DNS query goes to the VPN first while the tunnel is up,
+  also with NetworkManager, so turn the tunnel on only while you need it.
+- **Check the file's name.** Linux allows at most 15 characters before
+  `.conf`, and the portal can give 16. Rename a longer one first.
+
+Run the commands in the file's directory. `<name>` is the file's name without
+`.conf`.
+
 **With NetworkManager** (recommended), import the file once and limit it to
-your domain. The connection has the file's name, without `.conf`:
+your domain:
 
 ```sh
 nmcli connection import type wireguard file <name>.conf
@@ -735,6 +747,9 @@ the `DNS` line:
 PostUp = resolvectl domain %i '~example.com'; resolvectl default-route %i false
 ```
 
+Then `sudo wg-quick up ./<name>.conf`. Keep the `./`: without it, wg-quick
+takes a short file name for the name of an interface.
+
 Use that file on Linux only. The WireGuard apps for macOS, iOS and Android
 refuse a file with a `PostUp` line.
 
@@ -743,11 +758,13 @@ refuse a file with a `PostUp` line.
 **If your computer no longer resolves names,** bring the tunnel down:
 
 ```sh
-sudo wg-quick down <file>
+nmcli connection down <name>        # imported into NetworkManager
+sudo wg-quick down ./<name>.conf    # started with wg-quick
 ```
 
-`sudo resolvectl revert <name>` also gives your names back and leaves the
-tunnel up, but the installation's names then no longer resolve through it.
+With systemd-resolved, `sudo resolvectl revert <name>` also gives your names
+back and leaves the tunnel up, but the installation's names then no longer
+resolve through it.
 
 ## Network: what reaches what
 
