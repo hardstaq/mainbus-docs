@@ -162,8 +162,9 @@ The section `backup_store` of `environment.yml` names the object store:
 `backup_store_bucket`, `backup_store_region`). To change the target, change
 these three and the Secret `backup-store`; nothing else changes.
 
-The gateway lays out the bucket as `longhorn/`, `db/` and `etcd/` (`daily/`,
-`weekly/`), all with encrypted names. The bucket is named `mainbus<env>`
+The gateway lays out the bucket as `longhorn/`, `db/`, `etcd/` (`daily/`,
+`weekly/`) and `releases/` ([The release of the backup](#the-release-of-the-backup)),
+all with encrypted names. The bucket is named `mainbus<env>`
 without hyphens, lowercase letters and digits only
 ([The backup bucket](naming.md#the-backup-bucket)): Hetzner's console
 refuses a hyphen.
@@ -394,7 +395,8 @@ old ones behind, and nothing prunes them once their cluster is gone. Once
 you no longer want a restore from them, delete:
 
 - the old database archive: `kubectl -n mainbus-backup exec
-  deploy/backup-gateway -- gateway purge gateway:db/platform-<old id>`;
+  deploy/backup-gateway -- gateway purge gateway:db/platform-<old id>`, and
+  its release records, `gateway:releases/platform-<old id>`;
 - the old backup volumes, in Longhorn's UI or with `kubectl -n
   longhorn-system delete backupvolume <name>`.
 
@@ -441,6 +443,9 @@ mainbus -n backup -e <env>    # what it would do, nothing changed
 
 `mainbus backup -e <env>` does the following:
 
+- It records the release the cluster runs in the backup store, unless it is
+  there already, and labels every volume backup with it
+  ([The release of the backup](#the-release-of-the-backup)).
 - It snapshots, then backs up every volume of the group `backup` bound to a
   claim, labelled with its claim. It skips a volume whose claim is gone
   (Longhorn's `lastPVCRefAt` set).
@@ -450,8 +455,8 @@ mainbus -n backup -e <env>    # what it would do, nothing changed
   base backup of the platform database: without one the archived WAL
   restores nothing.
 - It prints a table per claim, with each backup's snapshot time, and the WAL
-  segment. Its last line names the server name of this cluster's archive,
-  for `mainbus restore --from`.
+  segment. Its last lines give the time it ended, for `--target-time`, and
+  the server name of this cluster's archive, for `--from`.
 
 It refuses when no volume of the group is bound to Forgejo's or
 Vaultwarden's claim. A bound claim of the class `longhorn` whose volume is
@@ -521,6 +526,7 @@ archive and no point in time. For a clean copy, stop that database first
 
 ```sh
 mainbus restore -e <env>      # or with --from platform-<old id>
+mainbus restore -e <env> --target-time 2026-11-03T10:15:00Z   # the state of that time
 mainbus -n restore -e <env>   # checks and prints, changes nothing
 ```
 
@@ -531,15 +537,14 @@ then asks for the environment's name and a code. `mainbus -n restore -e
 <env>` checks and prints, and changes nothing.
 
 Customer databases are not part of it: they come back from their archives
-afterwards ([After a rebuild: the order](#after-a-rebuild-the-order)). It
-does not take `--target-time`, and it restores the newest backup of each
-volume. For a restore to a point in time do every step by hand, with `T` set
-([Restore by hand](#restore-by-hand)): the command would put newer volumes
-beside the older database.
+afterwards ([After a rebuild: the order](#after-a-rebuild-the-order)).
 
 | Option | What it does |
 |---|---|
 | `--from platform-<old id>` | The old server name to restore from. Without it, the command takes the only older archive with a base backup, and refuses when there is more than one: the newest base backup can be of an installation taken down unrestored, an empty database. `mainbus backup` prints the server name of the cluster it backed up |
+| `--target-time <time>` | The state of that time instead of the newest one ([To a point in time](#to-a-point-in-time)) |
+| `--backup-release vX.Y.Z` | The release that made the backups, when the store has no record of it ([The release of the backup](#the-release-of-the-backup)) |
+| `--upgrade-from vX.Y.Z` | Allows backups of that older release, when the upgrade from it is a tested path |
 | `--force` | Skips the preview and the question, but never on stage `prod` |
 | `--prod` | Required on stage `prod`, and on any stage but `lab` and `pre` |
 
@@ -564,7 +569,11 @@ refuses with nothing changed:
 - **Flux.** Every Flux Kustomization is Ready, `customer-backup` included,
   so the customer gateway's Secret must exist (`mainbus secrets-init`).
   `backup` missing, not Ready or suspended is refused.
-- **The archive.** The gateway lists the old server name.
+- **The archive.** The gateway lists the old server name, and its base
+  backup is of this release's PostgreSQL major. PostgreSQL cannot replay the
+  WAL of another major.
+- **The release.** The cluster can take a backup of that release
+  ([The release of the backup](#the-release-of-the-backup)).
 - **The fresh database.** Step 1 deletes only the empty database `mainbus
   up` made, never a live one. It refuses a `Cluster platform` more than 6
   hours old, or not on PostgreSQL's first timeline (`status.timelineID`; a
@@ -573,6 +582,64 @@ refuses with nothing changed:
 - **The fresh claims.** Steps 2 and 3 replace only a claim made in the last
   6 hours. A customer claim that already exists, bound to another volume, is
   refused, never deleted.
+
+#### To a point in time
+
+`--target-time` takes a time in RFC 3339 with its zone, like
+`2026-11-03T10:15:00Z`. The database is recovered to that time, and each
+volume comes from its newest backup made before it. The files are as old as
+that backup: up to a day, unless `mainbus backup` ran just before.
+
+- The command names every claim that has no backup before that time. It does
+  not restore those. For Forgejo's or Vaultwarden's claim it refuses.
+- It refuses a time before the end of the oldest base backup, and one after
+  the new cluster started.
+- The old cluster must have written to the database after that time.
+  Otherwise the recovery reaches the end of the archive first, PostgreSQL
+  stops, and `Cluster platform` never becomes Ready. Start again with
+  `--target-time latest` or an earlier time
+  ([Run it again after a failure](#run-it-again-after-a-failure)). Without
+  the option it would take the same time again.
+- It waits up to 10 minutes for Longhorn to read every backup. It then warns
+  about each one still not read, by name, because that one could be newer
+  than the one it takes.
+
+#### The release of the backup
+
+An older release cannot read what a newer one has migrated. So every backup
+carries the MainBus release that made it:
+
+- The backup gateway records the release in the store when it starts, once
+  per release: `releases/platform-<id>/<UTC time>-<release>.json`. `mainbus
+  backup` writes the same record if it is missing.
+- Each Longhorn backup has the label `mainbus.hardstaq.com/release`. Only the
+  labels of the claims it restores count.
+
+Before it changes anything, `mainbus restore` compares the release the old
+cluster ran, at `--target-time` or at the end, with the release of the new
+cluster:
+
+| The backup is of | What it does |
+|---|---|
+| the same release | Goes on |
+| an older release | Refuses. The safe way is to bring the new cluster up at the backup's release, restore there, then [upgrade](releasing.md#upgrade-an-environment). With `--upgrade-from vX.Y.Z` it goes on, and the applications migrate the data when they start. That needs a release file that records the upgrade from `vX.Y.Z` as tested; a draft release only warns |
+| a newer release | Always refuses. Bring the cluster up at that release, or restore to a time before its upgrade |
+| an unknown release: no record | Refuses until you say which it was |
+
+Releases v0.2.0 and v0.2.1 wrote no record. Their backups can still be
+restored: look up in the history of `environment.yml` which release the
+installation ran, then pass it.
+
+```sh
+mainbus restore -e <env> --backup-release v0.2.2   # it ran this cluster's release, v0.2.2
+mainbus restore -e <env> --upgrade-from v0.2.1     # it ran an older one
+```
+
+To see the records:
+
+```sh
+kubectl -n mainbus-backup exec deploy/backup-gateway -- gateway lsf gateway:releases/platform-<old id>
+```
 
 #### Which volume backups it takes
 
@@ -600,25 +667,30 @@ archive, will be ahead of it.
 
 After a failure, run the same command again: it skips the steps done. It
 keeps its record in the ConfigMap `mainbus-db/mainbus-restore`: the old
-server, the uid of the fresh `Cluster platform` it deletes and the uid of
-the one it applies.
+server, the target time if there is one, the uid of the fresh `Cluster
+platform` it deletes and the uid of the one it applies.
 
 - It deletes only a fresh Cluster, or the one the ConfigMap names as fresh.
 - It never applies the recovery over a `Cluster platform` that exists, and
   takes only the one the ConfigMap names for the restored database.
-- Without `--from`, it restores from the old server the ConfigMap names.
+- Without `--from`, it restores from the old server the ConfigMap names, and
+  without `--target-time` to the time it names. That time counts only for
+  that old server, not for another `--from`.
+- A customer claim waits up to 10 minutes for its namespace and the
+  namespace's quota. If they do not come, the claim is named as not restored.
 - Step 1 is done once that Cluster exists and the Backup
   `platform-after-restore` exists and has not failed (a failed one is made
   again). A claim is done once it is bound to its restored volume.
 
-To start the recovery again (from another `--from`, or after a recovery that
-never became Ready):
+To start the recovery again (from another `--from`, to another
+`--target-time`, or after a recovery that never became Ready):
 
 1. Suspend the Flux Kustomization `db`.
 2. Delete `Cluster platform` and, if step 1 had finished, the Backup
    `platform-after-restore`.
 3. Run `mainbus restore` again. It purges `gateway:db/platform-<NEW>` again,
-   with what the restored database archived since.
+   with what the restored database archived since. After a run with
+   `--target-time`, `--target-time latest` asks for the newest state.
 
 #### How it differs from the steps by hand
 
@@ -648,15 +720,23 @@ T=                                # a point in time in UTC (2026-11-03T10:15:00Z
 # The newest completed backup of each claim, made before T
 claims() {
   kubectl -n longhorn-system get backups.longhorn.io -o json \
-    | jq --arg t "${T:-9999}" '.items |= map(select((.status.backupCreatedAt // "") < $t))' \
-    | python3 scripts/backup-restore.py backups
+    | python3 scripts/backup-restore.py backups ${T:+--before "$T"}
 }
 ```
 
 With `T` set, the database and the volumes come back as they were at that
-time: steps 1 to 4 use it. The listing leaves out, without a message, a backup
-that Longhorn has not read from the store yet. Compare it with the table that
-`mainbus backup` printed, and wait until every backup of that table is there.
+time: steps 1 to 4 use it. On stderr the listing names each backup that
+Longhorn has not read from the store yet, and each claim with no backup before
+`T`. Compare it with the table that `mainbus backup` printed, and wait until
+every backup of that table is there.
+
+The checkouts of v0.2.0 and v0.2.1 have no `--before`, and leave out a backup
+not read yet without a message. There, replace the last line of `claims`:
+
+```sh
+    | jq --arg t "${T:-9999}" '.items |= map(select((.status.backupCreatedAt // "") < $t))' \
+    | python3 scripts/backup-restore.py backups
+```
 
 The helpers patch under the field manager `mainbus-restore`. Flux takes over
 the fields of every manager whose name starts with `kubectl` and drops what

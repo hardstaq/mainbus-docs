@@ -51,8 +51,9 @@ deps` and `bin/mainbus cli-install`
 3. Check out the new version on the workstation, then run `bin/mainbus deps`,
    with the `--extras` you use, and `bin/mainbus cli-install`. The `mainbus`
    command in `~/.local/bin` is not rebuilt when the checkout moves.
-4. Run `mainbus backup -e <env>`, keep its output and note the time it ended:
-   they are the way back ([Backups](backups.md#before-the-cycle)).
+4. Run `mainbus backup -e <env>` from that checkout, and keep its output with
+   the time it ended: they are the way back
+   ([Backups](backups.md#before-the-cycle)).
 5. Move `release` and `code.ref` to the new version in one reviewed commit of
    the environment repository, and push it.
 6. Run `mainbus up -e <env>` from the checkout of the new version
@@ -81,19 +82,45 @@ names the platform database's server (`platform-<id>`) and lists the volume
 backups.
 
 > **Warning:** Never run the previous release's `mainbus up` on the upgraded
-> cluster.
+> cluster. From v0.2.2 on, the preflight refuses a release older than the one
+> the cluster runs. The checkouts of v0.2.0 and v0.2.1 do not check it.
 
-1. Set `T` to the time that backup ended, in UTC.
+1. Take `T`, the time that backup ended, from its output. Any later time must
+   still be before the `mainbus up` of the new version.
 2. Run `mainbus down -e <env>` from the checkout of the new version. The
    backup store stays.
 3. Move `release` and `code.ref` back to the previous version in one commit of
    the environment repository, and push it.
 4. Run `mainbus up -e <env>` from a checkout of the previous version.
-5. Follow [Restore by hand](backups.md#restore-by-hand) with `T` set.
-   `mainbus restore` is not for this: it takes the newest state, which the new
-   version has already migrated. The steps end with the operator's VPN peer.
-6. Run `mainbus smoke -e <env>`, then check a sign-in, a repository and a
+5. Restore the state of `T`, from the same checkout:
+
+   ```sh
+   mainbus restore -e <env> --from platform-<id> --target-time <T>
+   ```
+
+   Then run the commands it prints for the operator's VPN peer. Without
+   `--target-time` it refuses, because the newest state is the new version's
+   ([The release of the backup](backups.md#the-release-of-the-backup)).
+
+   The `mainbus restore` of v0.2.0 and v0.2.1 has no `--target-time`: to go
+   back to one of them, follow [Restore by hand](backups.md#restore-by-hand)
+   with `T` set.
+6. Restore the customer databases to `T` as well
+   ([After a rebuild: the order](backups.md#after-a-rebuild-the-order)).
+7. Run `mainbus smoke -e <env>`, then check a sign-in, a repository and a
    customer application.
+
+### Rehearse the way back
+
+Do this on a non-production installation before you upgrade production:
+
+1. Push a commit to a test repository and write a file to a customer volume.
+2. Run `mainbus backup -e <env>`, and upgrade the installation.
+3. Push a second commit and change the file.
+4. Go back with the steps above.
+5. Check that the first commit and the first version of the file are there,
+   that the second ones are not, and that a user who existed before can sign
+   in.
 
 ## Verifying a release
 

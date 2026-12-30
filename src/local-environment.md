@@ -739,12 +739,13 @@ problem with its fix, before anything changes.
 | secrets | the irreplaceable files while nodes exist ([What the operator keeps](operator-records.md)); the age key matches `.sops.yaml`; every generated and typed secret exists; the registry account `forgejo-images` decrypts | `mainbus secrets-init`, restore from backup, `mainbus secret-set` |
 | `flux` | each deploy key exists and reads its repository, its ref is on the remote, and every secret is in the commit Flux reads | `mainbus secrets-init`, the deploy keys on the Git host ([First time](#first-time), step 4), commit and push |
 | image | docker with buildx answers (`up` builds MainBus's image with it) | install docker and buildx |
-| cluster | only when the cluster already answers: no Certificate of a root CA is left inside the cluster | push first, wait for Flux |
+| cluster | only when the cluster already answers: no Certificate of a root CA is left inside the cluster; `release` is not older than the one the cluster runs | push first, wait for Flux; [go back](releasing.md#go-back-to-the-previous-release) with a new installation |
 
 It warns, without stopping, about:
 
 - a commit on the remote that this checkout lacks (`git fetch`);
 - a secret pushed with other content than on disk;
+- the release the cluster runs, when it could not be read;
 - a node VM without an images disk
   ([Move a node onto its own images disk](maintenance.md#move-a-node-onto-its-own-images-disk)).
 
