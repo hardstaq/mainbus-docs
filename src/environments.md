@@ -1243,6 +1243,7 @@ These work on every provider.
 | `mainbus vpn-import`, `vpn-up`, `vpn-down` | NetworkManager on this workstation, connection `wg-<env>`. No sudo |
 | `mainbus secrets-init`, `tools` | The environment's keys and generated secrets; the pinned tools. On Hetzner Cloud and AWS the backup store's key is typed in, never generated |
 | `mainbus secret-new`, `secret-edit`, `secret-set`, `secret-updatekeys` | `--file` is relative to the environment's data root and under `clusters/<env>/`. Another environment's file is refused, with the `-e` it needs |
+| `mainbus secret-check` | Tries each typed credential at its service, read only ([Check the typed credentials](secrets.md#check-the-typed-credentials)). `--skip-provider-tokens` leaves out the Hetzner or AWS ones |
 | `bin/mainbus env`, `locate`, `envs`, `repo`, `use` | Where an environment is, the registry and this shell's environment |
 | `mainbus deps` | Installs the Python packages and Ansible collections for every provider; `--extras hcloud` where libvirt's headers are missing |
 

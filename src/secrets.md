@@ -150,13 +150,51 @@ it there.
 - **Piped values.** One line per prompted key, in order:
   `bw get password <item> | mainbus secret-set -e $ENV --file ... --force`.
 - **Rotation.** It refuses an existing file unless you give `--force`, which
-  replaces every value. This is how you rotate a token.
+  replaces every value. This is how you rotate a token. Then
+  [check it](#check-the-typed-credentials).
 - **Checks.** It refuses empty values, control characters and keys other
   than the declared ones, and then writes nothing.
 
 The Secret is built in memory, as `stringData`, and piped into `sops encrypt
 --filename-override`, so **no plaintext is written anywhere**. The file is
 then decrypted again and compared with what you entered.
+
+### Check the typed credentials
+
+`mainbus secret-set` encrypts what you type and cannot tell whether it works.
+Try every credential at its own service before the first `mainbus up`, and
+after each rotation:
+
+```sh
+mainbus secret-check -e $ENV
+```
+
+It prints one line per credential: `OK`, `FAIL` with the reason, or `SKIP`.
+It never prints a value, creates nothing, and sends no mail and no Discord
+message. The exit code is 0 when nothing failed, 1 when a credential failed
+and 2 when the check could not start.
+
+| Credential | What is tried |
+|---|---|
+| Hetzner tokens | Accepted, different from each other, and Read & Write (a `read` token only has to be accepted). The write check sends an empty request, which Hetzner refuses for its content |
+| AWS access keys | Each belongs to its own IAM user in the environment's account |
+| `backup-store`, `logs-store` on Hetzner Cloud | Each key sees its own bucket and not the other one, and the backup bucket has Object Lock on stage `pre` and `prod`: the rules of the preflight. The logs bucket may not exist yet |
+| `backup-store`, `logs-store` on AWS | As the other AWS keys |
+| `backup-store`, `logs-store` on libvirt | The key sees its bucket. `SKIP` while the lab's own store does not run yet |
+| `alertmanager-discord` | The webhook exists |
+| `mail-relay-upstream` | The server offers STARTTLS with a trusted certificate, and accepts the login and `mail.from`. Some servers judge the sender only when a mail is sent, which this does not show |
+
+It checks what the environment declares in `typed_secrets.yml` and
+`environment.yml`. A credential the environment needs and does not declare is
+a `FAIL`. A typed secret of your own is a `SKIP`, because no check for it is
+known.
+
+The Hetzner tokens and AWS keys are encrypted to your hardware keys, so they
+cost one PIN and one touch. Leave them out when you rotated something else:
+
+```sh
+mainbus secret-check -e $ENV --skip-provider-tokens
+```
 
 ### Edit by hand
 
